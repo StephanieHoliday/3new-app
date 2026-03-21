@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🎮 Word Tetris — Level 2</title>
+        <style>
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont.otf') format('opentype'); font-weight:400; font-style:normal; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Bold.otf') format('opentype'); font-weight:700 900; font-style:normal; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Italic.otf') format('opentype'); font-weight:400; font-style:italic; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Bold_Italic.otf') format('opentype'); font-weight:700 900; font-style:italic; }
+        @font-face { font-family:'EasySansRound'; src:url('EasyFont/EasySansRound.otf') format('opentype'); font-weight:400 900; font-style:normal; }
+    </style>
+    <style>
+
+        /* ── SHARED BASE ── */
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        :root {
+            --green:  #10b981; --green-dark: #059669;
+            --cyan:   #06b6d4; --cyan-dark:  #0891b2;
+            --teal:   #14b8a6;
+            --orange: #f97316;
+            --purple: #8b5cf6;
+            --card-bg: rgba(255,255,255,0.98);
+            --shadow: 0 10px 40px rgba(0,0,0,0.15);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        body {
+            font-family: 'EasySansRound', sans-serif;
+            background: linear-gradient(135deg, #020b1a 0%, #0c1445 50%, #020b1a 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content:''; position:fixed; inset:0;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(16,185,129,.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(6,182,212,.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(20,184,166,.2) 0%, transparent 50%);
+            pointer-events:none; z-index:0;
+        }
+        /* Back button */
+        .back-btn {
+            background: rgba(255,255,255,0.9); border: 2px solid rgba(6,182,212,0.3);
+            padding: 12px 24px; border-radius: 25px; font-size: 16px; font-weight: 700;
+            cursor: pointer; margin-bottom: 20px; display: inline-block;
+            box-shadow: var(--shadow); transition: var(--transition);
+            font-family: 'EasySansRound', sans-serif; color: var(--text-dark);
+            text-decoration: none;
+        }
+        .back-btn:hover { transform: translateY(-2px); }
+        /* Titles */
+        h2 {
+            font-family: 'EasyFont', sans-serif; font-size: 36px; font-weight: 800;
+            color: white; text-align: center; margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        /* Cards — match index level cards */
+        .card-green  { border-color: #10b981 !important; background: linear-gradient(135deg, #d1fae5, #a5f3fc) !important; }
+        .card-cyan   { border-color: #06b6d4 !important; background: linear-gradient(135deg, #cffafe, #a5f3fc) !important; }
+        .card-orange { border-color: #f97316 !important; background: linear-gradient(135deg, #fed7aa, #fdba74) !important; }
+        .card-purple { border-color: #8b5cf6 !important; background: linear-gradient(135deg, #e9d5ff, #d8b4fe) !important; }
+        .card-pink   { border-color: #ec4899 !important; background: linear-gradient(135deg, #fce7f3, #fbcfe8) !important; }
+        .card-teal   { border-color: #14b8a6 !important; background: linear-gradient(135deg, #ccfbf1, #99f6e4) !important; }
+
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+        body {
+            font-family:'EasySansRound',sans-serif;
+            background: linear-gradient(135deg, #020b1a 0%, #0c1445 50%, #020b1a 100%);
+            min-height:100vh; color:white;
+            touch-action:manipulation; user-select:none; overflow:hidden;
+        }
+
+        /* ── MENU ── */
+        #menuScreen {
+            display:flex; flex-direction:column; align-items:center;
+            justify-content:center; min-height:100vh; padding:20px; gap:18px;
+        }
+        .menu-title {
+            font-family:'EasyFont',sans-serif; font-size:3.2em; font-weight:900;
+            color: #22d3ee; text-shadow: 3px 3px 0 #0c1445, 0 0 25px rgba(34,211,238,.6);
+            text-align:center;
+        }
+        .menu-sub { color:#ffffff; font-size:1.15em; text-align:center; line-height:1.6; max-width:360px; }
+        .menu-card {
+            background:rgba(255,255,255,.06); border:2px solid rgba(6,182,212,.3);
+            border-radius:25px; padding:22px; width:100%; max-width:380px;
+        }
+        .menu-card h3 { color:#1a1a1a; margin-bottom:12px; font-size:1.15em; text-align:center; }
+        .mode-btn {
+            display:flex; align-items:center; gap:12px; width:100%;
+            padding:14px 16px; margin:8px 0; border:none; border-radius:16px;
+            font-size:1.1em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; transition:all .2s; text-align:left;
+        }
+        .mode-btn.easy { background:linear-gradient(135deg,#16a34a,#4ade80); color:#052e16; }
+        .mode-btn.hard { background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; }
+        .mode-btn:hover { transform:translateY(-2px) scale(1.02); }
+        .mode-icon { font-size:1.7em; flex-shrink:0; }
+        .mode-desc { font-size:.88em; font-weight:700; margin-top:2px; color:#1a1a1a; opacity:1; }
+        .back-link {
+            color:rgba(255,255,255,.5); text-decoration:none; font-weight:700;
+            font-size:1.05em; padding:10px 22px; border:1px solid rgba(255,255,255,.2);
+            border-radius:50px; transition:all .2s;
+        }
+        .back-link:hover { background:rgba(255,255,255,.08); }
+
+        /* ── GAME SCREEN ── */
+        #gameScreen { display:none; flex-direction:column; height:100vh; width:100vw; }
+
+        /* HUD */
+        .hud {
+            display:flex; justify-content:space-between; align-items:center;
+            padding:7px 12px; background:rgba(0,0,0,.7); flex-shrink:0; gap:6px;
+        }
+        .hud-score {
+            font-family:'EasyFont',sans-serif; font-size:1.2em; font-weight:900; color:#06b6d4;
+        }
+        .hud-target { color:#1a1a1a; font-size:.8em; font-weight:700; }
+        .hud-quit {
+            background:rgba(255,255,255,.1); color:white; border:1px solid rgba(255,255,255,.2);
+            padding:5px 12px; border-radius:14px; font-size:.88em; font-weight:700;
+            cursor:pointer; font-family:'EasySansRound',sans-serif;
+        }
+
+        /* PROGRESS BAR */
+        .progress-wrap { height:6px; background:rgba(255,255,255,.1); flex-shrink:0; }
+        .progress-fill {
+            height:100%; background:linear-gradient(90deg,#0891b2,#06b6d4,#ec4899);
+            transition:width .4s ease; border-radius:0 3px 3px 0;
+        }
+
+        /* MAIN GAME LAYOUT */
+        .game-layout {
+            flex:1; display:flex; gap:0; overflow:hidden; min-height:0;
+        }
+
+        /* TETRIS BOARD */
+        .board-wrap {
+            display:flex; align-items:center; justify-content:center;
+            flex-shrink:0;
+        }
+        #tetrisCanvas { display:block; }
+
+        /* RIGHT PANEL */
+        .right-panel {
+            flex:1; display:flex; flex-direction:column;
+            padding:8px 6px; gap:8px; background:rgba(0,0,0,.6);
+            overflow:hidden; min-width:0;
+        }
+
+        /* Next piece */
+        .next-box {
+            background:rgba(255,255,255,.05); border:1px solid rgba(6,182,212,.3);
+            border-radius:12px; padding:6px; text-align:center; flex-shrink:0;
+        }
+        .next-label { font-size:.65em; color:#1a1a1a; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+        #nextCanvas { display:block; margin:0 auto; }
+
+        /* QUESTION POPUP */
+        #questionOverlay {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,.82); backdrop-filter:blur(4px);
+            align-items:center; justify-content:center; z-index:100; padding:16px;
+            overflow-y:auto;
+        }
+        .q-popup {
+            background:linear-gradient(135deg,#1e0d4e,#2d1b69);
+            border:3px solid #06b6d4; border-radius:24px;
+            padding:26px 20px; max-width:340px; width:100%;
+            text-align:center; box-shadow:0 0 40px rgba(6,182,212,.5);
+            animation:popIn .35s cubic-bezier(.68,-.55,.27,1.55);
+        }
+        @keyframes popIn { from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1} }
+        .q-emoji { font-size:4.5em; margin-bottom:8px; line-height:1; }
+        .q-prompt { color:#1a1a1a; font-size:.95em; font-weight:700; margin-bottom:12px; }
+        .options-grid { display:grid; grid-template-columns:1fr; gap:8px; }
+        .opt-btn {
+            background:rgba(6,182,212,.15); border:2px solid rgba(6,182,212,.4);
+            color:white; padding:12px 10px; border-radius:12px; font-size:.95em;
+            font-weight:900; cursor:pointer; font-family:'EasySansRound',sans-serif;
+            transition:all .15s; text-align:center; line-height:1.2;
+        }
+        .opt-btn:hover { background:rgba(6,182,212,.35); border-color:#06b6d4; transform:scale(1.02); }
+        .opt-btn:active { transform:scale(.97); }
+        .opt-btn.correct { background:linear-gradient(135deg,#166534,#22c55e) !important; border-color:#22c55e !important; }
+        .opt-btn.wrong { background:linear-gradient(135deg,#7f1d1d,#ef4444) !important; border-color:#ef4444 !important; }
+
+        /* Hard mode input */
+        .hard-wrap { display:flex; flex-direction:column; gap:8px; }
+        .hard-input {
+            width:100%; padding:12px 14px; border-radius:12px;
+            border:2px solid rgba(6,182,212,.4); background:rgba(255,255,255,.08);
+            color:white; font-size:1.15em; font-weight:700;
+            font-family:'EasySansRound',sans-serif; text-align:center; outline:none;
+        }
+        .hard-input::placeholder { color:rgba(255,255,255,.35); }
+        .hard-input:focus { border-color:#06b6d4; background:rgba(6,182,212,.15); }
+        .hard-input.correct { border-color:#22c55e; background:rgba(34,197,94,.15); }
+        .hard-input.wrong { border-color:#ef4444; background:rgba(239,68,68,.15); }
+        .hard-check {
+            padding:12px; border:none; border-radius:12px;
+            background:linear-gradient(135deg,#0891b2,#06b6d4); color:white;
+            font-size:.95em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; transition:all .15s;
+        }
+        .hard-check:active { transform:scale(.97); }
+        .hard-check:disabled { opacity:.5; }
+        .hint-btn {
+            padding:10px; border:2px dashed rgba(251,191,36,.5);
+            border-radius:12px; background:rgba(251,191,36,.1);
+            color:#fbbf24; font-size:1em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; transition:all .2s;
+        }
+        .hint-btn:active { background:rgba(251,191,36,.25); transform:scale(.97); }
+        .hint-reveal {
+            background:rgba(251,191,36,.15); border:2px solid rgba(251,191,36,.4);
+            border-radius:12px; padding:10px 14px; text-align:center;
+            font-family:'EasyFont',sans-serif; font-size:1.3em; font-weight:900;
+            color:#fbbf24; letter-spacing:1px; display:none;
+        }
+
+        /* CONTROLS */
+        .controls {
+            display:flex; justify-content:center; align-items:center;
+            gap:8px; padding:10px 10px; padding-bottom:max(10px, env(safe-area-inset-bottom));
+            background:rgba(0,0,0,.5); flex-shrink:0;
+        }
+        .ctrl {
+            background:rgba(6,182,212,.2); border:2px solid rgba(6,182,212,.5);
+            color:white; border-radius:14px; font-size:1.5em; cursor:pointer;
+            padding:14px 0; width:72px; text-align:center;
+            transition:all .1s; -webkit-tap-highlight-color:transparent;
+            font-family:'EasySansRound',sans-serif; font-weight:900;
+            touch-action:manipulation; user-select:none;
+        }
+        .ctrl:active { background:rgba(6,182,212,.5); transform:scale(.92); }
+        .ctrl.rotate-btn { background:rgba(236,72,153,.2); border-color:rgba(236,72,153,.5); font-size:1.2em; }
+        .ctrl.rotate-btn:active { background:rgba(236,72,153,.5); }
+        .ctrl.drop-btn { background:rgba(234,179,8,.2); border-color:rgba(234,179,8,.5); width:90px; }
+        .ctrl.drop-btn:active { background:rgba(234,179,8,.5); }
+        .ctrl.drop-btn:active { background:rgba(234,179,8,.5); }
+
+        /* WIN / GAME OVER MODAL */
+        #endModal {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,.88); backdrop-filter:blur(8px);
+            align-items:center; justify-content:center; z-index:200; padding:20px;
+        }
+        .end-card {
+            background:linear-gradient(135deg,#0c1445,#0e3a6e);
+            border:3px solid #06b6d4; border-radius:28px; padding:32px 22px;
+            max-width:340px; width:100%; text-align:center;
+            box-shadow:0 0 60px rgba(6,182,212,.5);
+            animation:popIn .5s cubic-bezier(.68,-.55,.27,1.55);
+        }
+        .end-emoji { font-size:4.5em; margin-bottom:8px; }
+        .end-title { font-family:'EasyFont',sans-serif; font-size:2.3em; font-weight:900; color:#06b6d4; margin-bottom:6px; }
+        .end-sub { color:#1a1a1a; font-size:.95em; margin-bottom:20px; line-height:1.6; }
+        .end-btn {
+            padding:13px 26px; border:none; border-radius:50px;
+            font-size:1.1em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; margin:5px; transition:all .2s;
+        }
+        .end-btn.primary { background:linear-gradient(135deg,#0891b2,#06b6d4); color:white; }
+        .end-btn.secondary { background:rgba(255,255,255,.1); color:white; border:2px solid rgba(255,255,255,.3); }
+        .end-btn:hover { transform:translateY(-2px); }
+
+        .confetti-piece {
+            position:fixed; pointer-events:none; z-index:300;
+            animation:cfFall 3.5s ease-out forwards;
+        }
+        @keyframes cfFall {
+            0%{transform:translateY(-20px) rotateZ(0);opacity:1}
+            100%{transform:translateY(105vh) rotateZ(720deg);opacity:0}
+        }
+        .flash-overlay {
+            position:fixed; inset:0; pointer-events:none; z-index:100;
+            animation:flashAnim .35s ease-out forwards;
+        }
+        @keyframes flashAnim { 0%{opacity:.55} 100%{opacity:0} }
+
+        /* Score pop */
+        .score-pop {
+            position:absolute; pointer-events:none; z-index:60;
+            font-family:'EasyFont',sans-serif; font-size:1.4em; font-weight:900;
+            color:#ffd700; text-shadow:0 0 8px rgba(255,215,0,.6);
+            animation:scorePop .9s ease-out forwards;
+        }
+        @keyframes scorePop {
+            0%{transform:translateY(0) scale(1);opacity:1}
+            100%{transform:translateY(-60px) scale(1.3);opacity:0}
+        }
+    </style>
+</head>
+<body>
+
+<!-- MENU -->
+<div id="menuScreen">
+    <div style="font-size:3.2em">🎮</div>
+    <div class="menu-title">WORD TETRIS</div>
+    <div class="menu-sub">
+        Build lines to score points!<br>
+        When a piece lands — answer the question 🎯<br>
+        <strong style="color:#fbbf24">Goal: reach 1000 points!</strong>
+    </div>
+    <div class="menu-card">
+        <h3>Choose your mode</h3>
+        <button class="mode-btn easy" onclick="startGame('easy')">
+            🌟 Easy Mode<br>
+            <small style="color:#0c1445;font-weight:700">See emoji → choose the word</small>
+        </button>
+        <button class="mode-btn hard" onclick="startGame('hard')">
+            🔥 Hard Mode<br>
+            <small style="color:#fff;font-weight:700">See emoji → type the word</small>
+        </button>
+    </div>
+    <a class="back-link" href="index.html">← Back to Levels</a>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen">
+    <div class="hud">
+        <div class="hud-score">⭐ <span id="scoreVal">0</span></div>
+        <div class="hud-target">🎯 Goal: 1000</div>
+        <div class="hud-target">Lines: <span id="linesVal">0</span></div>
+        <button class="hud-quit" onclick="confirmQuit()">✕ Quit</button>
+    </div>
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+
+    <div class="game-layout" id="gameLayout" style="position:relative">
+        <div class="board-wrap" id="boardWrap">
+            <canvas id="tetrisCanvas"></canvas>
+        </div>
+        <div class="right-panel">
+            <div class="next-box">
+                <div class="next-label">Next</div>
+                <canvas id="nextCanvas" width="72" height="72"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question overlay — at body level to avoid clipping -->
+    <div id="questionOverlay">
+        <div class="q-popup" id="qPopup"></div>
+    </div>
+
+    <div class="controls">
+        <div class="ctrl" id="btnLeft">◀</div>
+        <div class="ctrl rotate-btn" id="btnRot">↻ Flip</div>
+        <div class="ctrl drop-btn" id="btnDrop">⬇ Drop</div>
+        <div class="ctrl" id="btnRight">▶</div>
+    </div>
+</div>
+
+<!-- END MODAL -->
+<div id="endModal">
+    <div class="end-card">
+        <div class="end-emoji" id="endEmoji"></div>
+        <div class="end-title" id="endTitle"></div>
+        <div class="end-sub" id="endSub"></div>
+        <div>
+            <button class="end-btn primary" onclick="startGame(currentMode)">🔄 Start Again</button>
+            <button class="end-btn secondary" onclick="goMenu()">🏠 Menu</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ══════════ VOCABULARY ══════════
+const VOCABULARY = [
+    {word:'always',emoji:'✅'},{word:'usually',emoji:'🔁'},{word:'often',emoji:'🔄'},
+    {word:'sometimes',emoji:'🔀'},{word:'never',emoji:'❌'},
+    {word:'get up',emoji:'🛏️'},{word:'take a shower',emoji:'🚿'},{word:'brush teeth',emoji:'🪥'},
+    {word:'cook',emoji:'🍳'},{word:'have breakfast',emoji:'🥐'},{word:'have lunch',emoji:'🥗'},
+    {word:'have dinner',emoji:'🍽️'},{word:'tidy up',emoji:'🧹'},{word:'watch TV',emoji:'📺'},
+    {word:'listen to music',emoji:'🎵'},{word:'go shopping',emoji:'🛒'},{word:'buy',emoji:'💳'},
+    {word:'walk the dog',emoji:'🐕'},{word:'go to bed',emoji:'😴'},{word:'do homework',emoji:'📚'},
+    {word:'what?',emoji:'❓'},{word:'what time?',emoji:'🕐'},{word:'when?',emoji:'📅'},
+    {word:'where?',emoji:'📍'},{word:'why?',emoji:'🤔'},{word:'who?',emoji:'👤'},
+    {word:'play tennis',emoji:'🎾'},{word:'play football',emoji:'⚽'},{word:'play basketball',emoji:'🏀'},
+    {word:'play chess',emoji:'♟️'},{word:'surf the Internet',emoji:'🌐'},{word:'climb mountains',emoji:'🧗'},
+    {word:'take photos',emoji:'📸'},{word:'ride a bike',emoji:'🚴'},{word:'skateboard',emoji:'🛹'},
+    {word:'ski',emoji:'⛷️'},{word:'skate',emoji:'⛸️'},{word:'draw',emoji:'✏️'},
+    {word:'paint',emoji:'🎨'},{word:'play the guitar',emoji:'🎸'},{word:'do boxing',emoji:'🥊'},
+    {word:'PE',emoji:'🏃'},{word:'Geography',emoji:'🌍'},{word:'Art',emoji:'🖼️'},
+    {word:'Music',emoji:'🎵'},{word:'English',emoji:'🇬🇧'},{word:'Maths',emoji:'➕'},
+    {word:'Literature',emoji:'📖'},{word:'History',emoji:'🏛️'},{word:'Science',emoji:'🔬'},
+    {word:'IT',emoji:'💻'},{word:'copybook',emoji:'📓'},{word:'school bag',emoji:'🎒'},
+    {word:'pen',emoji:'🖊️'},{word:'pencil case',emoji:'🗂️'},{word:'pencil',emoji:'✏️'},
+    {word:'watercolours',emoji:'🎨'},{word:'ruler',emoji:'📏'},{word:'scissors',emoji:'✂️'},
+    {word:'glue',emoji:'🧴'},{word:'rubber',emoji:'🩹'},{word:'laptop',emoji:'💻'},
+    {word:'paper',emoji:'📄'},{word:'highlighter',emoji:'🖌️'},
+];
+
+// ══════════ TETRIS CONFIG ══════════
+const COLS = 10, ROWS = 18;
+const WIN_SCORE = 1000;
+let CELL = 28;
+
+const PIECES = [
+    {shape:[[1,1,1,1]],          color:'#06b6d4'}, // I
+    {shape:[[1,1],[1,1]],         color:'#fbbf24'}, // O
+    {shape:[[0,1,0],[1,1,1]],     color:'#06b6d4'}, // T
+    {shape:[[1,0],[1,0],[1,1]],   color:'#f97316'}, // L
+    {shape:[[0,1],[0,1],[1,1]],   color:'#3b82f6'}, // J
+    {shape:[[0,1,1],[1,1,0]],     color:'#22c55e'}, // S
+    {shape:[[1,1,0],[0,1,1]],     color:'#ef4444'}, // Z
+];
+
+// ══════════ STATE ══════════
+let board, cur, nxt, score, lines;
+let gameLoop, dropSpeed;
+let falling = false;
+let waitingQuestion = false;
+let wordQueue = [];
+let currentWord = null;
+let currentMode = 'easy';
+let gameRunning = false;
+
+const canvas   = document.getElementById('tetrisCanvas');
+const ctx      = canvas.getContext('2d');
+const nxtCvs   = document.getElementById('nextCanvas');
+const nxtCtx   = nxtCvs.getContext('2d');
+
+function shuffle(arr) {
+    const a=[...arr];
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    return a;
+}
+
+// ══════════ START ══════════
+function startGame(mode) {
+    currentMode = mode;
+    document.getElementById('menuScreen').style.display = 'none';
+    document.getElementById('endModal').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'flex';
+    document.getElementById('gameScreen').style.flexDirection = 'column';
+
+    // Wait for layout to paint before measuring
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            initGame();
+        });
+    });
+}
+
+function initGame() {
+    // Size canvas
+    const layout = document.getElementById('gameLayout');
+    const availH = layout.clientHeight || (window.innerHeight - 160);
+    const availW = layout.clientWidth || window.innerWidth;
+    CELL = Math.floor(Math.min((availW * 0.62) / COLS, availH / ROWS));
+    CELL = Math.max(20, Math.min(CELL, 34));
+    canvas.width  = CELL * COLS;
+    canvas.height = CELL * ROWS;
+
+    board = Array.from({length:ROWS}, ()=>Array(COLS).fill(null));
+    score = 0; lines = 0;
+    dropSpeed = 900; // child-friendly speed
+    gameRunning = true; falling = false; waitingQuestion = false;
+
+    // Prepare shuffled word queue (no repeats)
+    wordQueue = shuffle([...VOCABULARY]);
+    currentWord = null;
+
+    updateHUD();
+    nxt = newPiece();
+    spawnPiece();
+    setupKeys();
+    startLoop();
+}
+
+// ══════════ PIECES ══════════
+function newPiece() {
+    const t = PIECES[Math.floor(Math.random()*PIECES.length)];
+    return { shape: t.shape.map(r=>[...r]), color:t.color };
+}
+
+function spawnPiece() {
+    cur = { ...nxt, x: Math.floor((COLS - nxt.shape[0].length)/2), y:0 };
+    nxt = newPiece();
+    drawNext();
+    if(collides(cur)) { endGame(false); return; }
+    falling = true;
+}
+
+// ══════════ LOOP ══════════
+function startLoop() {
+    clearInterval(gameLoop);
+    if(!gameRunning) return;
+    gameLoop = setInterval(()=>{
+        if(!gameRunning || waitingQuestion) return;
+        if(falling) tick();
+    }, dropSpeed);
+}
+
+function tick() {
+    cur.y++;
+    if(collides(cur)) {
+        cur.y--;
+        lockAndAsk();
+    }
+    draw();
+}
+
+// ══════════ LOCK + QUESTION ══════════
+function lockAndAsk() {
+    falling = false;
+    waitingQuestion = true;
+    lock();
+    draw();
+
+    // Pick next word (no repeats — refill when exhausted)
+    if(wordQueue.length === 0) wordQueue = shuffle([...VOCABULARY]);
+    currentWord = wordQueue.pop();
+
+    showQuestion();
+}
+
+function lock() {
+    for(let r=0;r<cur.shape.length;r++)
+        for(let c=0;c<cur.shape[r].length;c++)
+            if(cur.shape[r][c]) {
+                const ny=cur.y+r;
+                if(ny>=0) board[ny][cur.x+c]=cur.color;
+            }
+}
+
+// ══════════ QUESTION ══════════
+function showQuestion() {
+    const overlay = document.getElementById('questionOverlay');
+    const popup   = document.getElementById('qPopup');
+    overlay.style.display = 'flex';
+
+    const w = currentWord;
+    if(currentMode === 'easy') {
+        // 3 wrong options
+        const wrongs = shuffle(VOCABULARY.filter(v=>v.word!==w.word)).slice(0,2);
+        const opts   = shuffle([w, ...wrongs]);
+        popup.innerHTML = `
+            <div class="q-emoji">${w.emoji}</div>
+            <div class="q-prompt">What is this? Choose the correct word:</div>
+            <div class="options-grid">
+                ${opts.map(o=>`
+                    <button class="opt-btn" onclick="checkEasy('${o.word.replace(/'/g,"\\'")}',this)">
+                        ${o.word}
+                    </button>`).join('')}
+            </div>`;
+    } else {
+        popup.innerHTML = `
+            <div class="q-emoji">${w.emoji}</div>
+            <div class="q-prompt">What is this? Type the word:</div>
+            <div class="hard-wrap">
+                <input class="hard-input" id="hardIn" type="text"
+                    placeholder="type here..." autocomplete="off"
+                    autocorrect="off" autocapitalize="off" spellcheck="false"
+                    inputmode="text" style="font-size:16px"
+                    onkeydown="if(event.key==='Enter')checkHard()">
+                <button class="hard-check" id="hardCheckBtn" onclick="checkHard()">✅ Check</button>
+                <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 Hint — show the answer</button>
+                <div class="hint-reveal" id="hintReveal">${w.word}</div>
+            </div>`;
+        setTimeout(()=>{ const i=document.getElementById('hardIn'); if(i) i.focus(); }, 200);
+    }
+}
+
+function showHint() {
+    const btn = document.getElementById('hintBtn');
+    const reveal = document.getElementById('hintReveal');
+    if(btn) btn.style.display = 'none';
+    if(reveal) {
+        reveal.style.display = 'block';
+        setTimeout(() => {
+            reveal.style.transition = 'opacity 0.5s';
+            reveal.style.opacity = '0';
+            setTimeout(() => { reveal.style.display = 'none'; }, 500);
+        }, 2000);
+    }
+}
+
+function checkEasy(word, btn) {
+    document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+    const ok = word === currentWord.word;
+    btn.classList.add(ok?'correct':'wrong');
+    if(!ok) document.querySelectorAll('.opt-btn').forEach(b=>{
+        if(b.textContent.trim()===currentWord.word) b.classList.add('correct');
+    });
+    afterAnswer(ok);
+}
+
+function checkHard() {
+    const inp = document.getElementById('hardIn');
+    if(!inp) return;
+    const val = inp.value.trim().toLowerCase();
+    const ok  = val === currentWord.word.toLowerCase();
+    inp.disabled = true;
+    const btn = document.getElementById('hardCheckBtn');
+    if(btn) btn.disabled = true;
+    inp.classList.add(ok?'correct':'wrong');
+    afterAnswer(ok);
+}
+
+function afterAnswer(correct) {
+    if(correct) {
+        showFlash('rgba(34,197,94,.25)');
+        if('vibrate' in navigator) navigator.vibrate([20,10,20]);
+    } else {
+        showFlash('rgba(239,68,68,.25)');
+    }
+
+    setTimeout(()=>{
+        document.getElementById('questionOverlay').style.display = 'none';
+        clearLines();
+        waitingQuestion = false;
+        spawnPiece();
+        startLoop();
+        draw();
+    }, correct ? 800 : 1200);
+}
+
+// ══════════ CLEAR LINES ══════════
+function clearLines() {
+    let cleared = 0;
+    for(let r=ROWS-1;r>=0;r--) {
+        if(board[r].every(c=>c)) {
+            board.splice(r,1);
+            board.unshift(Array(COLS).fill(null));
+            cleared++; r++;
+        }
+    }
+    if(cleared>0) {
+        const pts = cleared * 100;
+        score += pts;
+        lines += cleared;
+        showScorePop('+' + pts);
+        updateHUD();
+        showFlash('rgba(6,182,212,.3)');
+        if(score >= WIN_SCORE) {
+            setTimeout(()=>endGame(true), 400);
+        }
+    }
+}
+
+// ══════════ CONTROLS ══════════
+function onCtrl(e, action) {
+    e.preventDefault();
+    if(!gameRunning || waitingQuestion || !falling) return;
+    if(action==='left')   { cur.x--; if(collides(cur)) cur.x++; }
+    if(action==='right')  { cur.x++; if(collides(cur)) cur.x--; }
+    if(action==='rotate') rotatePiece();
+    if(action==='drop')   hardDrop();
+    draw();
+}
+
+function rotatePiece() {
+    const orig = cur.shape;
+    cur.shape = cur.shape[0].map((_,i)=>cur.shape.map(r=>r[i]).reverse());
+    // Wall kick
+    if(collides(cur)) {
+        cur.x--;
+        if(collides(cur)) { cur.x+=2; if(collides(cur)) { cur.x--; cur.shape=orig; } }
+    }
+}
+
+function hardDrop() {
+    while(!collides({...cur,y:cur.y+1})) cur.y++;
+    lockAndAsk();
+}
+
+function setupKeys() {
+    document.onkeydown = e => {
+        if(!gameRunning || waitingQuestion || !falling) return;
+        if(e.key==='ArrowLeft')  { e.preventDefault(); cur.x--; if(collides(cur)) cur.x++; draw(); }
+        if(e.key==='ArrowRight') { e.preventDefault(); cur.x++; if(collides(cur)) cur.x--; draw(); }
+        if(e.key==='ArrowUp')    { e.preventDefault(); rotatePiece(); draw(); }
+        if(e.key==='ArrowDown')  { e.preventDefault(); tick(); }
+        if(e.key===' ')          { e.preventDefault(); hardDrop(); }
+    };
+
+    // Touch buttons — bind here to avoid duplicate onclick+touchstart firing
+    function bindCtrl(id, action) {
+        const el = document.getElementById(id);
+        if(!el) return;
+        el.addEventListener('touchstart', e => { e.preventDefault(); onCtrl(e, action); }, {passive:false});
+        el.addEventListener('click', e => { onCtrl(e, action); });
+    }
+    bindCtrl('btnLeft',  'left');
+    bindCtrl('btnRot',   'rotate');
+    bindCtrl('btnDrop',  'drop');
+    bindCtrl('btnRight', 'right');
+
+    // Swipe support on canvas
+    let swipeStartX = 0, swipeStartY = 0;
+    canvas.addEventListener('touchstart', e => {
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+    }, {passive:true});
+    canvas.addEventListener('touchend', e => {
+        if(!gameRunning || waitingQuestion || !falling) return;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        if(Math.abs(dx) > Math.abs(dy)) {
+            if(Math.abs(dx) > 25) { if(dx>0){cur.x++;if(collides(cur))cur.x--;}else{cur.x--;if(collides(cur))cur.x++;} draw(); }
+        } else {
+            if(dy > 40) hardDrop();
+            else if(dy < -25) { rotatePiece(); draw(); }
+        }
+    }, {passive:true});
+}
+
+// ══════════ DRAW ══════════
+function draw() {
+    // Background
+    ctx.fillStyle = '#020b1a';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(6,182,212,.07)';
+    ctx.lineWidth = .5;
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) ctx.strokeRect(c*CELL,r*CELL,CELL,CELL);
+
+    // Board cells
+    for(let r=0;r<ROWS;r++)
+        for(let c=0;c<COLS;c++)
+            if(board[r][c]) drawCell(ctx,c,r,board[r][c]);
+
+    // Ghost
+    if(falling) {
+        const ghost = {...cur, shape:cur.shape.map(r=>[...r])};
+        while(!collides({...ghost,y:ghost.y+1})) ghost.y++;
+        for(let r=0;r<ghost.shape.length;r++)
+            for(let c=0;c<ghost.shape[r].length;c++)
+                if(ghost.shape[r][c]) {
+                    ctx.fillStyle='rgba(255,255,255,.09)';
+                    ctx.fillRect((ghost.x+c)*CELL+1,(ghost.y+r)*CELL+1,CELL-2,CELL-2);
+                }
+    }
+
+    // Current piece
+    if(falling)
+        for(let r=0;r<cur.shape.length;r++)
+            for(let c=0;c<cur.shape[r].length;c++)
+                if(cur.shape[r][c]) drawCell(ctx,cur.x+c,cur.y+r,cur.color);
+}
+
+function drawCell(cx,col,row,color) {
+    const x=col*CELL, y=row*CELL;
+    cx.fillStyle=color;
+    cx.fillRect(x+1,y+1,CELL-2,CELL-2);
+    cx.fillStyle='rgba(255,255,255,.22)';
+    cx.fillRect(x+1,y+1,CELL-2,3);
+    cx.fillRect(x+1,y+1,3,CELL-2);
+    cx.fillStyle='rgba(0,0,0,.22)';
+    cx.fillRect(x+1,y+CELL-4,CELL-2,3);
+}
+
+function drawNext() {
+    nxtCtx.fillStyle='#020b1a';
+    nxtCtx.fillRect(0,0,72,72);
+    const cs=14;
+    const ox=Math.floor((72-nxt.shape[0].length*cs)/2);
+    const oy=Math.floor((72-nxt.shape.length*cs)/2);
+    for(let r=0;r<nxt.shape.length;r++)
+        for(let c=0;c<nxt.shape[r].length;c++)
+            if(nxt.shape[r][c]) {
+                nxtCtx.fillStyle=nxt.color;
+                nxtCtx.fillRect(ox+c*cs+1,oy+r*cs+1,cs-2,cs-2);
+            }
+}
+
+// ══════════ HUD ══════════
+function updateHUD() {
+    document.getElementById('scoreVal').textContent = score;
+    document.getElementById('linesVal').textContent = lines;
+    const pct = Math.min(100, score/WIN_SCORE*100);
+    document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ══════════ UTILS ══════════
+function collides(p) {
+    for(let r=0;r<p.shape.length;r++)
+        for(let c=0;c<p.shape[r].length;c++) {
+            if(!p.shape[r][c]) continue;
+            const nx=p.x+c, ny=p.y+r;
+            if(nx<0||nx>=COLS||ny>=ROWS) return true;
+            if(ny>=0&&board[ny][nx]) return true;
+        }
+    return false;
+}
+
+function showFlash(color) {
+    const f=document.createElement('div');
+    f.className='flash-overlay'; f.style.background=color;
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),350);
+}
+
+function showScorePop(text) {
+    const layout=document.getElementById('gameLayout');
+    const p=document.createElement('div');
+    p.className='score-pop'; p.textContent=text;
+    p.style.left=Math.random()*60+20+'%';
+    p.style.top='40%';
+    layout.appendChild(p);
+    setTimeout(()=>p.remove(),950);
+}
+
+// ══════════ END GAME ══════════
+function endGame(win) {
+    gameRunning=false; falling=false;
+    clearInterval(gameLoop);
+    document.onkeydown=null;
+    document.getElementById('questionOverlay').style.display='none';
+
+    const modal=document.getElementById('endModal');
+    modal.style.display='flex';
+
+    if(win) {
+        document.getElementById('endEmoji').textContent='🏆';
+        document.getElementById('endTitle').textContent='YOU WIN!';
+        document.getElementById('endSub').innerHTML=
+            `Amazing! You reached <strong>${score}</strong> points!<br>Lines cleared: <strong>${lines}</strong> 🎉`;
+        showConfetti();
+    } else {
+        document.getElementById('endEmoji').textContent='💫';
+        document.getElementById('endTitle').textContent='Game Over!';
+        document.getElementById('endSub').innerHTML=
+            `You scored <strong>${score}</strong> / 1000 points<br>Lines: <strong>${lines}</strong><br>Try again! 💪`;
+    }
+}
+
+function showConfetti() {
+    const colors=['#06b6d4','#ec4899','#06b6d4','#22c55e','#fbbf24','#ef4444','#f97316'];
+    for(let i=0;i<100;i++) {
+        setTimeout(()=>{
+            const c=document.createElement('div');
+            c.className='confetti-piece';
+            c.style.cssText=`
+                left:${Math.random()*100}%;top:-15px;
+                background:${colors[Math.floor(Math.random()*colors.length)]};
+                border-radius:${Math.random()>.5?'50%':'2px'};
+                width:${5+Math.random()*9}px;height:${5+Math.random()*9}px;
+                animation-duration:${2.5+Math.random()*2}s;
+                animation-delay:${Math.random()*.8}s;`;
+            document.body.appendChild(c);
+            setTimeout(()=>c.remove(),5000);
+        },i*20);
+    }
+}
+
+function confirmQuit() {
+    if(confirm('Quit the game?')) goMenu();
+}
+
+function goMenu() {
+    gameRunning=false; clearInterval(gameLoop); document.onkeydown=null;
+    document.getElementById('gameScreen').style.display='none';
+    document.getElementById('endModal').style.display='none';
+    document.getElementById('questionOverlay').style.display='none';
+    document.getElementById('menuScreen').style.display='flex';
+}
+</script>
+</body>
+</html>

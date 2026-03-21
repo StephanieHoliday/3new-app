@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tic-Tac-Toe Game</title>
+        <style>
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont.otf') format('opentype'); font-weight:400; font-style:normal; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Bold.otf') format('opentype'); font-weight:700 900; font-style:normal; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Italic.otf') format('opentype'); font-weight:400; font-style:italic; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Bold_Italic.otf') format('opentype'); font-weight:700 900; font-style:italic; }
+        @font-face { font-family:'EasySansRound'; src:url('EasyFont/EasySansRound.otf') format('opentype'); font-weight:400 900; font-style:normal; }
+    </style>
+    <style>
+
+        /* ── SHARED BASE ── */
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        :root {
+            --green:  #10b981; --green-dark: #059669;
+            --cyan:   #06b6d4; --cyan-dark:  #0891b2;
+            --teal:   #14b8a6;
+            --orange: #f97316;
+            --purple: #8b5cf6;
+            --card-bg: rgba(255,255,255,0.98);
+            --shadow: 0 10px 40px rgba(0,0,0,0.15);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        body {
+            font-family: 'EasySansRound', sans-serif;
+            background: linear-gradient(135deg, #431407 0%, #7c2d12 50%, #431407 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content:''; position:fixed; inset:0;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(16,185,129,.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(6,182,212,.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(20,184,166,.2) 0%, transparent 50%);
+            pointer-events:none; z-index:0;
+        }
+        /* Back button */
+        .back-btn {
+            background: rgba(255,255,255,0.9); border: 2px solid rgba(6,182,212,0.3);
+            padding: 12px 24px; border-radius: 25px; font-size: 16px; font-weight: 700;
+            cursor: pointer; margin-bottom: 20px; display: inline-block;
+            box-shadow: var(--shadow); transition: var(--transition);
+            font-family: 'EasySansRound', sans-serif; color: var(--text-dark);
+            text-decoration: none;
+        }
+        .back-btn:hover { transform: translateY(-2px); }
+        /* Titles */
+        h2 {
+            font-family: 'EasyFont', sans-serif; font-size: 36px; font-weight: 800;
+            color: white; text-align: center; margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        /* Cards — match index level cards */
+        .card-green  { border-color: #10b981 !important; background: linear-gradient(135deg, #d1fae5, #fed7aa) !important; }
+        .card-cyan   { border-color: #06b6d4 !important; background: linear-gradient(135deg, #cffafe, #a5f3fc) !important; }
+        .card-orange { border-color: #f97316 !important; background: linear-gradient(135deg, #fed7aa, #fdba74) !important; }
+        .card-purple { border-color: #8b5cf6 !important; background: linear-gradient(135deg, #e9d5ff, #d8b4fe) !important; }
+        .card-pink   { border-color: #ec4899 !important; background: linear-gradient(135deg, #fce7f3, #fbcfe8) !important; }
+        .card-teal   { border-color: #14b8a6 !important; background: linear-gradient(135deg, #ccfbf1, #99f6e4) !important; }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family:'EasySansRound', sans-serif;
+            background: linear-gradient(135deg, #431407 0%, #7c2d12 50%, #431407 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            background: rgba(255, 245, 235, 0.97);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #fb923c;
+            font-size: 2em;
+            font-weight: 900;
+            text-align: center;
+            flex: 1;
+        }
+
+        .back-btn-top {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ea580c 0%, #fb923c 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family:'EasySansRound', sans-serif;
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn-top:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .back-btn-top:active {
+            transform: scale(0.95);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #fed7aa;
+            font-size: 1.15em;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .menu {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .mode-btn {
+            padding: 20px 30px;
+            border: none;
+            border-radius: 18px;
+            font-size: 1.4em;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            font-family:'EasySansRound', sans-serif;
+            min-width: 140px;
+        }
+
+        .easy-btn {
+            background: linear-gradient(135deg, #16a34a 0%, #4ade80 100%);
+            color: #052e16;
+        }
+
+        .hard-btn {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            color: white;
+        }
+
+        .mode-btn:active {
+            transform: scale(0.95);
+        }
+
+        .game-board {
+            display: none;
+        }
+
+        .score {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .score-box {
+            padding: 8px 20px;
+            background: white;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .challenge {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .challenge h2 {
+            color: #fb923c;
+            margin-bottom: 12px;
+            font-size: 1.4em;
+        }
+
+        .word-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 12px auto;
+            display: block;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            background: white;
+        }
+
+        .options {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .option-btn {
+            padding: 10px 20px;
+            border: 3px solid #d35400;
+            background: white;
+            border-radius: 12px;
+            font-size: 1.15em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family:'EasySansRound', sans-serif;
+            min-width: 100px;
+        }
+
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+
+        .option-btn.correct {
+            background: #27ae60;
+            border-color: #27ae60;
+            color: white;
+        }
+
+        .option-btn.wrong {
+            background: #e74c3c;
+            border-color: #e74c3c;
+            color: white;
+        }
+
+        .text-input {
+            padding: 10px 18px;
+            font-size: 1.1em;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            text-align: center;
+            font-family:'EasySansRound', sans-serif;
+            font-weight: 700;
+            outline: none;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .text-input:focus {
+            border-color: #fed7aa;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn {
+            margin-top: 10px;
+            padding: 10px 30px;
+            background: linear-gradient(135deg, #ea580c 0%, #fb923c 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.15em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family:'EasySansRound', sans-serif;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.95);
+        }
+
+        .status {
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 12px;
+            min-height: 30px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 350px;
+            margin: 0 auto;
+            padding: 12px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 18px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .cell:active:not(.taken) {
+            transform: scale(0.95);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .earth {
+            animation: rotateEarth 3s linear infinite, popIn 0.5s ease;
+        }
+
+        .asteroid {
+            animation: float 2s ease-in-out infinite, popIn 0.5s ease;
+        }
+
+        @keyframes rotateEarth {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(180deg); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .back-btn-bottom {
+            display: block;
+            margin: 15px auto 0;
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.15em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family:'EasySansRound', sans-serif;
+        }
+
+        .back-btn-bottom:active {
+            transform: scale(0.95);
+        }
+
+        .winner-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .winner-content {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            animation: popIn 0.5s ease;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .winner-content h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .win { color: #27ae60; }
+        .lose { color: #e74c3c; }
+        .draw { color: #f39c12; }
+
+        @media (max-width: 400px) {
+            .game-container {
+                padding: 15px;
+                border-radius: 20px;
+            }
+            h1 {
+                font-size: 1.3em;
+            }
+            .cell {
+                font-size: 2em;
+            }
+            .mode-btn {
+                padding: 15px 25px;
+                font-size: 1.15em;
+                min-width: 120px;
+            }
+            .word-image {
+                width: 120px;
+                height: 120px;
+            }
+            .option-btn {
+                padding: 8px 15px;
+                font-size: 1.05em;
+                min-width: 80px;
+            }
+            .score-box {
+                font-size: 1.15em;
+                padding: 6px 15px;
+            }
+            .back-btn-top {
+                padding: 8px 15px;
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <a href="level3.html" class="back-btn-top">← Level 3</a>
+            <h1>🎮 Tic-Tac-Toe</h1>
+            <div style="width: 60px;"></div>
+        </div>
+        <p class="subtitle" style="color:#1a1a1a">Fun game for kids!</p>
+
+        <div class="menu" id="menu">
+            <button class="mode-btn easy-btn" onclick="startGame('easy')">
+                🌟 Easy Mode<br>
+                <small style="color:#052e16;font-weight:700">Choose the correct word</small>
+            </button>
+            <button class="mode-btn hard-btn" onclick="startGame('hard')">
+                🔥 Hard Mode<br>
+                <small style="color:#fff;font-weight:700">Type the correct word</small>
+            </button>
+        </div>
+
+        <div class="game-board" id="gameBoard">
+            <div class="score">
+                <div class="score-box">🌍 You: <span id="playerScore">0</span></div>
+                <div class="score-box">✏️ Computer: <span id="aiScore">0</span></div>
+            </div>
+
+            <div class="challenge" id="challenge">
+                <h2 id="challengeTitle">📸 Choose the right word!</h2>
+                <div id="challengeContent"></div>
+            </div>
+
+            <div class="status" id="status">Your turn! Click a box</div>
+
+            <div class="board" id="board">
+                <div class="cell" data-index="0"></div>
+                <div class="cell" data-index="1"></div>
+                <div class="cell" data-index="2"></div>
+                <div class="cell" data-index="3"></div>
+                <div class="cell" data-index="4"></div>
+                <div class="cell" data-index="5"></div>
+                <div class="cell" data-index="6"></div>
+                <div class="cell" data-index="7"></div>
+                <div class="cell" data-index="8"></div>
+            </div>
+
+            <button class="back-btn-bottom" onclick="backToMenu()">← Back to Menu</button>
+        </div>
+    </div>
+
+    <div class="winner-modal" id="winnerModal">
+        <div class="winner-content">
+            <h2 id="winnerText"></h2>
+            <button class="submit-btn" onclick="closeModal()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const vocabulary = [
+            { word: 'bedroom', image: 'https://i.imgur.com/9N1ktn6.jpg' },
+            { word: 'bathroom', image: 'https://i.imgur.com/Wa9W98p.jpg' },
+            { word: 'kitchen', image: 'https://i.imgur.com/JgDtjJ2.jpg' },
+            { word: 'balcony', image: 'https://i.imgur.com/7UldU8i.jpg' },
+            { word: 'hall', image: 'https://i.imgur.com/I4SnFj2.jpg' },
+            { word: 'garage', image: 'https://i.imgur.com/1oWON4I.jpg' },
+            { word: 'living room', image: 'https://i.imgur.com/ewTt6Mu.jpg' },
+            { word: 'cooker', image: 'https://i.imgur.com/z9lDhTs.jpg' },
+            { word: 'mirror', image: 'https://i.imgur.com/QL2OQ74.jpg' },
+            { word: 'fridge', image: 'https://i.imgur.com/42AvqVa.jpg' },
+            { word: 'cupboard', image: 'https://i.imgur.com/GnRG6og.jpg' },
+            { word: 'sofa', image: 'https://i.imgur.com/DBHJd0n.jpg' },
+            { word: 'TV', image: 'https://i.imgur.com/CfgMZ30.jpg' },
+            { word: 'chair', image: 'https://i.imgur.com/lxMA8oU.jpg' },
+            { word: 'lamp', image: 'https://i.imgur.com/9N4KflE.jpg' },
+            { word: 'armchair', image: 'https://i.imgur.com/Jjesxlv.jpg' },
+            { word: 'wardrobe', image: 'https://i.imgur.com/JtXyjUz.jpg' },
+            { word: 'bath', image: 'https://i.imgur.com/Fw8LH8n.jpg' },
+            { word: 'bed', image: 'https://i.imgur.com/19hgSMu.jpg' },
+            { word: 'shelf', image: 'https://i.imgur.com/vk2iAXk.jpg' },
+            { word: 'sink', image: 'https://i.imgur.com/eQwQPlG.jpg' },
+            { word: 'window', image: 'https://i.imgur.com/l30Vdll.jpg' },
+            { word: 'mat', image: 'https://i.imgur.com/SKYXXka.jpg' },
+            { word: 'table', image: 'https://i.imgur.com/msDzBuz.jpg' },
+            { word: 'on', image: 'https://i.imgur.com/ivFwsfN.jpg' },
+            { word: 'in', image: 'https://i.imgur.com/lz26D53.jpg' },
+            { word: 'under', image: 'https://i.imgur.com/taNrZvd.jpg' },
+            { word: 'by', image: 'https://i.imgur.com/wlvbpbh.jpg' },
+            { word: 'behind', image: 'https://i.imgur.com/uCs8FWw.jpg' },
+            { word: 'in front of', image: 'https://i.imgur.com/42Ku7AS.jpg' },
+            { word: 'between', image: 'https://i.imgur.com/stJvWlB.jpg' },
+            { word: 'above', image: 'https://i.imgur.com/n1APIOH.jpg' },
+            { word: 'lemon', image: 'https://i.imgur.com/kwiS34W.jpg' },
+            { word: 'pear', image: 'https://i.imgur.com/KOq5ePL.jpg' },
+            { word: 'orange', image: 'https://i.imgur.com/HqzyGsx.jpg' },
+            { word: 'watermelon', image: 'https://i.imgur.com/hgHHwiK.jpg' },
+            { word: 'grapes', image: 'https://i.imgur.com/THDKdQM.jpg' },
+            { word: 'melon', image: 'https://i.imgur.com/36sNRC1.jpg' },
+            { word: 'tomato', image: 'https://i.imgur.com/VSDJOxp.jpg' },
+            { word: 'pepper', image: 'https://i.imgur.com/5K2RB3q.jpg' },
+            { word: 'potato', image: 'https://i.imgur.com/Bki2RY0.jpg' },
+            { word: 'cucumber', image: 'https://i.imgur.com/ogh2FEo.jpg' },
+            { word: 'onion', image: 'https://i.imgur.com/tpnWhgH.jpg' },
+            { word: 'cabbage', image: 'https://i.imgur.com/JUgsvSu.jpg' },
+            { word: 'carrot', image: 'https://i.imgur.com/pikWyZa.jpg' },
+            { word: 'egg', image: 'https://i.imgur.com/vHkuFm8.jpg' },
+            { word: 'meat', image: 'https://i.imgur.com/DAZXVPG.jpg' },
+            { word: 'fish', image: 'https://i.imgur.com/Pmd5AmT.jpg' },
+            { word: 'salad', image: 'https://i.imgur.com/vtNUK57.jpg' },
+            { word: 'soup', image: 'https://i.imgur.com/tAwWK6L.jpg' },
+            { word: 'bread', image: 'https://i.imgur.com/6eqcfPY.jpg' },
+            { word: 'sandwich', image: 'https://i.imgur.com/bUNVmXy.jpg' },
+            { word: 'burger', image: 'https://i.imgur.com/78wAHt3.jpg' },
+            { word: 'pizza', image: 'https://i.imgur.com/U7o4Xes.jpg' },
+            { word: 'pasta', image: 'https://i.imgur.com/46hwsEw.jpg' },
+            { word: 'water', image: 'https://i.imgur.com/9sEp0Xv.jpg' },
+            { word: 'milk', image: 'https://i.imgur.com/dGU3Kel.jpg' },
+            { word: 'tea', image: 'https://i.imgur.com/sDOaGHR.jpg' },
+            { word: 'soda', image: 'https://i.imgur.com/Hs9Dmo5.jpg' },
+            { word: 'juice', image: 'https://i.imgur.com/AQdLXeF.jpg' },
+            { word: 'shop', image: 'https://i.imgur.com/CrBR8Fc.jpg' },
+            { word: 'post office', image: 'https://i.imgur.com/391UBDZ.jpg' },
+            { word: 'supermarket', image: 'https://i.imgur.com/I9uyNGW.jpg' },
+            { word: 'school', image: 'https://i.imgur.com/ti9GdrE.jpg' },
+            { word: 'hospital', image: 'https://i.imgur.com/rPot8sJ.jpg' },
+            { word: 'café', image: 'https://i.imgur.com/eMK63rK.jpg' },
+            { word: 'cinema', image: 'https://i.imgur.com/nzjplkb.jpg' },
+            { word: 'theatre', image: 'https://i.imgur.com/d3ozKkE.jpg' },
+            { word: 'hotel', image: 'https://i.imgur.com/miwZrUC.jpg' },
+            { word: 'zoo', image: 'https://i.imgur.com/4r8NqUt.jpg' },
+            { word: 'museum', image: 'https://i.imgur.com/sHehLra.jpg' },
+            { word: 'library', image: 'https://i.imgur.com/nquFfhV.jpg' },
+            { word: 'bus stop', image: 'https://i.imgur.com/obHsiKr.jpg' },
+            { word: 'bank', image: 'https://i.imgur.com/9DgTg7e.jpg' },
+            { word: 'airport', image: 'https://i.imgur.com/VrSiVFZ.jpg' },
+            { word: 'police station', image: 'https://i.imgur.com/IZufQAj.jpg' },
+            { word: 'train station', image: 'https://i.imgur.com/wnBSe2k.jpg' },
+            { word: 'send letters', image: 'https://i.imgur.com/8w4Gj8x.jpg' },
+            { word: 'see a doctor', image: 'https://i.imgur.com/u5MsO1M.jpg' },
+            { word: 'watch films', image: 'https://i.imgur.com/twr7qIe.jpg' },
+            { word: 'watch plays', image: 'https://i.imgur.com/gL9BurQ.jpg' },
+            { word: 'watch animals', image: 'https://i.imgur.com/OP27hVK.jpg' },
+            { word: 'learn', image: 'https://i.imgur.com/TD80GdY.jpg' },
+            { word: 'buy tickets', image: 'https://i.imgur.com/eK2U6uj.jpg' },
+            { word: 'take a train', image: 'https://i.imgur.com/1HHHf2h.jpg' },
+            { word: 'take a bus', image: 'https://i.imgur.com/LFz6SCv.jpg' },
+            { word: 'travel', image: 'https://i.imgur.com/pLfHpFH.jpg' },
+            { word: 'take money', image: 'https://i.imgur.com/AHxgcHw.jpg' },
+            { word: 'catch criminals', image: 'https://i.imgur.com/R4c2AeM.jpg' },
+            { word: 'turn left', image: 'https://i.imgur.com/ZxutaBq.jpg' },
+            { word: 'turn right', image: 'https://i.imgur.com/F7sb8ev.jpg' },
+            { word: 'go straight', image: 'https://i.imgur.com/OCy3Fqz.jpg' },
+            { word: 'go past', image: 'https://i.imgur.com/L5HHja4.jpg' },
+            { word: 'opposite', image: 'https://i.imgur.com/re7fwve.jpg' },
+            { word: 'headache', image: 'https://i.imgur.com/F89rAa6.jpg' },
+            { word: 'toothache', image: 'https://i.imgur.com/KENe81Z.jpg' },
+            { word: 'stomachache', image: 'https://i.imgur.com/Aepg9hB.jpg' },
+            { word: 'sore throat', image: 'https://i.imgur.com/oWyF3AX.jpg' },
+            { word: 'cough', image: 'https://i.imgur.com/iR61nVW.jpg' },
+            { word: 'runny nose', image: 'https://i.imgur.com/p34nbbJ.jpg' },
+            { word: 'take pills', image: 'https://i.imgur.com/YyDmczp.jpg' },
+            { word: 'fever', image: 'https://i.imgur.com/pMBnp0d.jpg' },
+            { word: 'cold', image: 'https://i.imgur.com/L8Oqn3b.jpg' },
+            { word: 'broken leg', image: 'https://i.imgur.com/4ZCobrE.jpg' }
+        ];
+
+        let currentPlayer = 'earth';
+        let gameBoard = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = true;
+        let currentMode = 'easy';
+        let playerScore = 0;
+        let aiScore = 0;
+        let currentChallenge = null;
+        let usedWords = [];
+        let challengeCompleted = false;
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function startGame(mode) {
+            currentMode = mode;
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('gameBoard').style.display = 'block';
+            resetGame();
+        }
+
+        function backToMenu() {
+            document.getElementById('menu').style.display = 'flex';
+            document.getElementById('gameBoard').style.display = 'none';
+            document.getElementById('winnerModal').style.display = 'none';
+        }
+
+        function resetGame() {
+            gameBoard = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            currentPlayer = 'earth';
+            usedWords = [];
+            challengeCompleted = false;
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.innerHTML = '';
+                cell.classList.remove('taken');
+                cell.style.cursor = 'default';
+                cell.onclick = null;
+            });
+            document.getElementById('status').textContent = 'Your turn! Click a box';
+            generateChallenge();
+        }
+
+        function generateChallenge() {
+            const availableWords = vocabulary.filter(v => !usedWords.includes(v.word));
+            
+            if (availableWords.length === 0) {
+                usedWords = [];
+            }
+            
+            const wordList = usedWords.length === 0 ? vocabulary : availableWords;
+            currentChallenge = wordList[Math.floor(Math.random() * wordList.length)];
+            usedWords.push(currentChallenge.word);
+            
+            const challengeContent = document.getElementById('challengeContent');
+            const challengeTitle = document.getElementById('challengeTitle');
+            
+            if (currentMode === 'easy') {
+                challengeTitle.textContent = '📸 Choose the right word!';
+                const options = generateOptions(currentChallenge.word);
+                challengeContent.innerHTML = `
+                    <img src="${currentChallenge.image}" alt="${currentChallenge.word}" class="word-image" onerror="this.src='https://via.placeholder.com/150?text=${encodeURIComponent(currentChallenge.word)}'">
+                    <div class="options">
+                        ${options.map(opt => `<button class="option-btn" onclick="checkAnswer('${opt.replace(/'/g, "\\'")}', this)">${opt}</button>`).join('')}
+                    </div>
+                `;
+            } else {
+                challengeTitle.textContent = '✍️ Type the word!';
+                challengeContent.innerHTML = `
+                    <img src="${currentChallenge.image}" alt="${currentChallenge.word}" class="word-image" onerror="this.src='https://via.placeholder.com/150?text=${encodeURIComponent(currentChallenge.word)}'">
+                    <input type="text" class="text-input" id="wordInput" placeholder="Type the word..." autocomplete="off">
+                    <button class="submit-btn" onclick="checkTextInput()">Check</button>
+                `;
+                setTimeout(() => {
+                    const input = document.getElementById('wordInput');
+                    if (input) input.focus();
+                }, 100);
+            }
+            challengeCompleted = false;
+            lockAllCells();
+        }
+
+        function generateOptions(correctWord) {
+            const options = [correctWord];
+            const availableWords = vocabulary.filter(v => v.word !== correctWord);
+            
+            while (options.length < 3 && availableWords.length > 0) {
+                const randomIndex = Math.floor(Math.random() * availableWords.length);
+                const random = availableWords[randomIndex].word;
+                if (!options.includes(random)) {
+                    options.push(random);
+                }
+                availableWords.splice(randomIndex, 1);
+            }
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function checkAnswer(answer, btn) {
+            if (answer === currentChallenge.word) {
+                btn.classList.add('correct');
+                challengeCompleted = true;
+                setTimeout(() => {
+                    enableCellClick();
+                }, 500);
+            } else {
+                btn.classList.add('wrong');
+                setTimeout(() => {
+                    btn.classList.remove('wrong');
+                }, 1000);
+            }
+        }
+
+        function checkTextInput() {
+            const input = document.getElementById('wordInput');
+            if (!input) return;
+            const answer = input.value.trim().toLowerCase();
+            if (answer === currentChallenge.word.toLowerCase()) {
+                input.style.borderColor = '#27ae60';
+                input.style.background = '#d5f4e6';
+                challengeCompleted = true;
+                setTimeout(() => {
+                    enableCellClick();
+                }, 500);
+            } else {
+                input.style.borderColor = '#e74c3c';
+                input.style.background = '#fadbd8';
+                setTimeout(() => {
+                    input.style.borderColor = '#667eea';
+                    input.style.background = 'white';
+                    input.value = '';
+                    input.focus();
+                }, 1000);
+            }
+        }
+
+        function enableCellClick() {
+            document.getElementById('status').textContent = 'Now click an empty box!';
+            document.querySelectorAll('.cell').forEach(cell => {
+                const index = parseInt(cell.getAttribute('data-index'));
+                if (gameBoard[index] === '' && gameActive) {
+                    cell.style.cursor = 'pointer';
+                    cell.style.opacity = '1';
+                    cell.onclick = () => {
+                        if (challengeCompleted) makeMove(index);
+                    };
+                }
+            });
+        }
+
+        function lockAllCells() {
+            document.querySelectorAll('.cell').forEach(cell => {
+                const index = parseInt(cell.getAttribute('data-index'));
+                if (gameBoard[index] === '') {
+                    cell.style.cursor = 'not-allowed';
+                    cell.style.opacity = '0.6';
+                    cell.onclick = () => {
+                        document.getElementById('status').textContent = '⚠️ Answer the question first!';
+                    };
+                }
+            });
+        }
+
+        document.querySelectorAll('.cell').forEach(cell => {
+            cell.addEventListener('click', function() {
+                // Handled by onclick set in enableCellClick/lockAllCells
+            });
+        });
+
+        function makeMove(index) {
+            if (gameBoard[index] !== '' || !gameActive) return;
+            
+            gameBoard[index] = currentPlayer;
+            const cell = document.querySelectorAll('.cell')[index];
+            cell.innerHTML = currentPlayer === 'earth' ? '<span class="earth">🌍</span>' : '<span class="asteroid">☄️</span>';
+            cell.classList.add('taken');
+            cell.onclick = null;
+
+            if (checkWin()) {
+                gameActive = false;
+                if (currentPlayer === 'earth') {
+                    playerScore++;
+                    document.getElementById('playerScore').textContent = playerScore;
+                    setTimeout(() => showWinner('win'), 500);
+                } else {
+                    aiScore++;
+                    document.getElementById('aiScore').textContent = aiScore;
+                    setTimeout(() => showWinner('lose'), 500);
+                }
+                return;
+            }
+
+            if (checkDraw()) {
+                gameActive = false;
+                setTimeout(() => showWinner('draw'), 500);
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'earth' ? 'asteroid' : 'earth';
+            
+            if (currentPlayer === 'asteroid' && gameActive) {
+                document.getElementById('status').textContent = 'Computer thinking...';
+                setTimeout(aiMove, 1000);
+            } else {
+                document.getElementById('status').textContent = 'Your turn! Click a box';
+                generateChallenge();
+            }
+        }
+
+        function aiMove() {
+            let index;
+            if (currentMode === 'easy') {
+                const available = gameBoard.map((cell, idx) => cell === '' ? idx : null).filter(val => val !== null);
+                index = available[Math.floor(Math.random() * available.length)];
+            } else {
+                index = getBestMove();
+            }
+            
+            if (index !== undefined) {
+                makeMove(index);
+            }
+        }
+
+        function getBestMove() {
+            for (let i = 0; i < gameBoard.length; i++) {
+                if (gameBoard[i] === '') {
+                    gameBoard[i] = 'asteroid';
+                    if (checkWinner('asteroid')) {
+                        gameBoard[i] = '';
+                        return i;
+                    }
+                    gameBoard[i] = '';
+                }
+            }
+            
+            for (let i = 0; i < gameBoard.length; i++) {
+                if (gameBoard[i] === '') {
+                    gameBoard[i] = 'earth';
+                    if (checkWinner('earth')) {
+                        gameBoard[i] = '';
+                        return i;
+                    }
+                    gameBoard[i] = '';
+                }
+            }
+            
+            if (gameBoard[4] === '') return 4;
+            
+            const corners = [0, 2, 6, 8].filter(i => gameBoard[i] === '');
+            if (corners.length > 0) return corners[Math.floor(Math.random() * corners.length)];
+            
+            const available = gameBoard.map((cell, idx) => cell === '' ? idx : null).filter(val => val !== null);
+            return available[Math.floor(Math.random() * available.length)];
+        }
+
+        function checkWinner(player) {
+            return winningConditions.some(condition => {
+                return condition.every(index => gameBoard[index] === player);
+            });
+        }
+
+        function checkWin() {
+            return checkWinner(currentPlayer);
+        }
+
+        function checkDraw() {
+            return !gameBoard.includes('');
+        }
+
+        function showWinner(result) {
+            const modal = document.getElementById('winnerModal');
+            const text = document.getElementById('winnerText');
+            modal.style.display = 'flex';
+            
+            if (result === 'win') {
+                text.innerHTML = '<span class="win">🎉 You Win!</span><br><small>Great job! 🌟</small>';
+            } else if (result === 'lose') {
+                text.innerHTML = '<span class="lose">😔 Computer Wins!</span><br><small>Try again! 💪</small>';
+            } else {
+                text.innerHTML = '<span class="draw">🤝 Draw!</span><br><small>Good game! 👍</small>';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('winnerModal').style.display = 'none';
+            resetGame();
+        }
+
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && currentMode === 'hard' && document.getElementById('wordInput')) {
+                checkTextInput();
+            }
+        });
+    </script>
+</body>
+</html>

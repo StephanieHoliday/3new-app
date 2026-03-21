@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎬 Jeopardy! — Level 4</title>
+        <style>
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont.otf') format('opentype'); font-weight:400; font-style:normal; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Bold.otf') format('opentype'); font-weight:700 900; font-style:normal; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Italic.otf') format('opentype'); font-weight:400; font-style:italic; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Bold_Italic.otf') format('opentype'); font-weight:700 900; font-style:italic; }
+        @font-face { font-family:'EasySansRound'; src:url('EasyFont/EasySansRound.otf') format('opentype'); font-weight:400 900; font-style:normal; }
+    </style>
+    <style>
+
+        /* ── SHARED BASE ── */
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        :root {
+            --green:  #10b981; --green-dark: #059669;
+            --cyan:   #06b6d4; --cyan-dark:  #0891b2;
+            --teal:   #14b8a6;
+            --orange: #e0f2fe;
+            --purple: #8b5cf6;
+            --card-bg: rgba(255,255,255,0.98);
+            --shadow: 0 10px 40px rgba(0,0,0,0.15);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        body {
+            font-family: 'EasySansRound', sans-serif;
+            background: linear-gradient(135deg, #2e1065 0%, #4c1d95 50%, #2e1065 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content:''; position:fixed; inset:0;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(16,185,129,.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(6,182,212,.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(20,184,166,.2) 0%, transparent 50%);
+            pointer-events:none; z-index:0;
+        }
+        /* Back button */
+        .back-btn {
+            background: rgba(255,255,255,0.9); border: 2px solid rgba(6,182,212,0.3);
+            padding: 12px 24px; border-radius: 25px; font-size: 16px; font-weight: 700;
+            cursor: pointer; margin-bottom: 20px; display: inline-block;
+            box-shadow: var(--shadow); transition: var(--transition);
+            font-family: 'EasySansRound', sans-serif; color: var(--text-dark);
+            text-decoration: none;
+        }
+        .back-btn:hover { transform: translateY(-2px); }
+        /* Titles */
+        h2 {
+            font-family: 'EasyFont', sans-serif; font-size: 36px; font-weight: 800;
+            color: white; text-align: center; margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        /* Cards — match index level cards */
+        .card-green  { border-color: #10b981 !important; background: linear-gradient(135deg, #d1fae5, #e9d5ff) !important; }
+        .card-cyan   { border-color: #06b6d4 !important; background: linear-gradient(135deg, #cffafe, #a5f3fc) !important; }
+        .card-orange { border-color: #e0f2fe !important; background: linear-gradient(135deg, #fed7aa, #fdba74) !important; }
+        .card-purple { border-color: #8b5cf6 !important; background: linear-gradient(135deg, #e9d5ff, #d8b4fe) !important; }
+        .card-pink   { border-color: #ec4899 !important; background: linear-gradient(135deg, #fce7f3, #fbcfe8) !important; }
+        .card-teal   { border-color: #14b8a6 !important; background: linear-gradient(135deg, #ccfbf1, #99f6e4) !important; }
+
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+        body {
+            font-family:'EasySansRound',sans-serif;
+            background: linear-gradient(135deg, #2e1065 0%, #4c1d95 50%, #2e1065 100%);
+            min-height:100vh; color:white; touch-action:manipulation;
+        }
+        #menuScreen {
+            display:flex; flex-direction:column; align-items:center;
+            justify-content:center; min-height:100vh; padding:20px; gap:18px;
+        }
+        .menu-logo { font-size:4em; animation:pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+        .menu-title {
+            font-family:'EasyFont',sans-serif; font-size:3.2em; font-weight:900;
+            color: #c084fc; text-shadow: 3px 3px 0 #2e1065, 0 0 25px rgba(192,132,252,.6);
+            text-align:center;
+        }
+        .menu-sub { color:#1a1a1a; font-size:1.05em; text-align:center; }
+        .menu-card {
+            background:rgba(255,255,255,.07); border:2px solid rgba(224,242,254,.3);
+            border-radius:25px; padding:22px; width:100%; max-width:420px;
+        }
+        .menu-card h3 { color:#1a1a1a; margin-bottom:12px; font-size:1.05em; text-align:center; }
+        .mode-btn {
+            display:flex; align-items:center; gap:14px; width:100%;
+            padding:15px 18px; margin:9px 0; border:none; border-radius:18px;
+            font-size:1.15em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; transition:all .2s; text-align:left;
+        }
+        .mode-btn.easy { background:linear-gradient(135deg,#16a34a,#4ade80); color:#052e16; }
+        .mode-btn.hard { background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; }
+        .mode-btn:hover { transform:translateY(-3px) scale(1.02); }
+        .mode-icon { font-size:1.7em; flex-shrink:0; }
+        .mode-name { font-size:1.05em; }
+        .mode-desc { font-size:1.05em; font-weight:700; margin-top:2px; color:#1a1a1a; opacity:1; }
+        .back-link {
+            color:rgba(255,255,255,.6); text-decoration:none; font-weight:700;
+            font-size:.95em; padding:10px 22px; border:1px solid rgba(255,255,255,.2);
+            border-radius:50px; transition:all .2s;
+        }
+        .back-link:hover { background:rgba(255,255,255,.1); }
+
+        #gameScreen { display:none; flex-direction:column; min-height:100vh; width:100vw; }
+        .top-bar {
+            background:rgba(0,0,0,.6); padding:6px 12px;
+            display:flex; justify-content:space-between; align-items:center;
+            flex-shrink:0; gap:8px; height:52px;
+        }
+        .player-box {
+            display:flex; align-items:center; gap:8px;
+            background:rgba(255,255,255,.08); border-radius:10px;
+            padding:5px 10px; flex:1;
+            border:2px solid transparent; transition:border-color .3s;
+        }
+        .player-box.active { border-color:#e0f2fe; box-shadow:0 0 12px rgba(224,242,254,.3); }
+        .player-label { font-size:.6em; font-weight:700; opacity:.7; text-transform:uppercase; }
+        .player-name { font-weight:900; font-size:.85em; }
+        .player-score { font-family:'EasyFont',sans-serif; font-size:1.3em; font-weight:900; color:#e0f2fe; margin-left:auto; }
+        .top-quit {
+            background:rgba(255,255,255,.1); color:white; border:1px solid rgba(255,255,255,.2);
+            padding:6px 12px; border-radius:16px; font-size:1.05em; font-weight:700;
+            cursor:pointer; font-family:'EasySansRound',sans-serif; flex-shrink:0;
+        }
+        .turn-banner {
+            text-align:center; padding:4px; font-weight:700; font-size:.8em;
+            background:linear-gradient(90deg,transparent,rgba(224,242,254,.15),transparent);
+            color:#e0f2fe; flex-shrink:0; height:24px;
+        }
+
+        /* PORTRAIT BOARD */
+        .board-wrap {
+            padding:8px; overflow-y:auto;
+        }
+        .board {
+            display:grid;
+            grid-template-columns:repeat(5,1fr);
+            gap:5px; width:100%;
+        }
+        .cat-header {
+            background:linear-gradient(135deg,#8b5cf6,#7c3aed);
+            border-radius:7px; padding:4px 3px; text-align:center;
+            font-weight:900; font-size:.68em; text-transform:uppercase;
+            letter-spacing:.3px; display:flex;
+            align-items:center; justify-content:center;
+            border:2px solid rgba(255,255,255,.15); line-height:1.1;
+        }
+        .cell {
+            background:linear-gradient(135deg,#a78bfa,#8b5cf6);
+            border-radius:7px; display:flex; align-items:center;
+            justify-content:center; cursor:pointer; transition:all .2s;
+            border:2px solid rgba(255,255,255,.15);
+            font-family:'EasyFont',sans-serif; font-weight:900;
+            font-size:clamp(1em,4.5vw,1.5em); color:#e0f2fe;
+            aspect-ratio:1; min-height:55px;
+        }
+        .cell:hover:not(.used) { transform:scale(1.06); box-shadow:0 0 16px rgba(224,242,254,.4); border-color:#4c1d95; }
+        .cell:active:not(.used) { transform:scale(.95); }
+        .cell.used { background:rgba(255,255,255,.04); color:transparent; cursor:default; border-color:rgba(255,255,255,.05); }
+        .cell.used::after { content:'✓'; color:rgba(255,255,255,.12); font-size:.88em; font-family:'EasySansRound',sans-serif; }
+        .cell.player-won { background:linear-gradient(135deg,#1a6b3a,#27ae60) !important; border-color:#2ecc71 !important; }
+        .cell.ai-won { background:linear-gradient(135deg,#6b1a1a,#c0392b) !important; border-color:#e74c3c !important; }
+
+        #questionModal {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,.88); backdrop-filter:blur(6px);
+            align-items:center; justify-content:center; z-index:100; padding:10px;
+        }
+        .q-card {
+            background:linear-gradient(135deg,#e9d5ff,#d8b4fe);
+            border:3px solid #e0f2fe; border-radius:20px;
+            padding:16px 18px; width:100%; max-width:620px;
+            text-align:center; box-shadow:0 0 50px rgba(224,242,254,.3);
+            animation:popIn .35s cubic-bezier(.68,-.55,.27,1.55);
+            max-height:96vh; overflow-y:auto;
+            display:flex; flex-direction:column; gap:8px;
+        }
+        /* Landscape: visual + answers side by side */
+        .q-inner {
+            display:flex; flex-direction:column; gap:10px; align-items:center; width:100%;
+        }
+        .q-left { flex-shrink:0; }
+        .q-right { width:100%; text-align:center; }
+        @keyframes popIn { from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1} }
+        .q-category { color:#1a1a1a; font-size:.88em; font-weight:700; text-transform:uppercase; letter-spacing:2px; }
+        .q-points { font-family:'EasyFont',sans-serif; font-size:1.7em; font-weight:900; color:#4c1d95; }
+        .q-emoji { font-size:3.5em; line-height:1.1; }
+        .q-img { max-width:130px; max-height:110px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,.5); }
+        .q-instruction { color:#1a1a1a; font-size:1em; margin-bottom:8px; font-weight:700; }
+        .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+        .opt-btn {
+            background:rgba(255,255,255,.85); border:2px solid #7c3aed;
+            color:#1a1a1a; padding:15px 10px; border-radius:12px; font-size:1.05em;
+            font-weight:900; cursor:pointer; font-family:'EasySansRound',sans-serif;
+            transition:all .2s; line-height:1.2; text-align:center;
+        }
+        .opt-btn:hover { background:rgba(224,242,254,.2); border-color:#e0f2fe; transform:scale(1.03); }
+        .opt-btn.correct { background:linear-gradient(135deg,#27ae60,#2ecc71) !important; border-color:#2ecc71 !important; }
+        .opt-btn.wrong { background:linear-gradient(135deg,#c0392b,#e74c3c) !important; border-color:#e74c3c !important; }
+        .hard-input {
+            width:100%; padding:11px 14px; border-radius:11px;
+            border:2px solid #7c3aed; background:rgba(255,255,255,.9);
+            color:#1a1a1a; font-size:1.15em; font-weight:700; font-family:'EasySansRound',sans-serif;
+            text-align:center; outline:none; margin-bottom:8px;
+        }
+        .hard-input::placeholder { color:rgba(0,0,0,.35); }
+        .hard-input:focus { border-color:#e0f2fe; background:rgba(224,242,254,.1); }
+        .hard-input.correct { border-color:#2ecc71; background:rgba(39,174,96,.2); }
+        .hard-input.wrong { border-color:#e74c3c; background:rgba(192,57,43,.2); }
+        .check-btn {
+            width:100%; padding:11px; border:none; border-radius:11px;
+            background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff;
+            font-size:1.1em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; transition:all .2s;
+        }
+        .check-btn:hover { transform:scale(1.02); }
+        .check-btn:disabled { opacity:.5; cursor:not-allowed; }
+        .ai-thinking-box {
+            background:rgba(255,255,255,.7); border:2px solid #7c3aed;
+            border-radius:11px; padding:14px;
+        }
+        .ai-dots { font-size:1.6em; animation:dotBounce 1s ease-in-out infinite; }
+        @keyframes dotBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+        .ai-answer-reveal { font-family:'EasyFont',sans-serif; font-size:1.5em; font-weight:900; margin-top:6px; }
+        .feedback {
+            padding:10px; border-radius:10px; font-weight:700; font-size:1.05em;
+        }
+        .feedback.correct { background:rgba(39,174,96,.25); color:#2ecc71; border:1px solid #2ecc71; }
+        .feedback.wrong { background:rgba(192,57,43,.25); color:#e74c3c; border:1px solid #e74c3c; }
+        .continue-btn {
+            padding:11px 26px; border:none; border-radius:50px;
+            background:linear-gradient(135deg,#667eea,#764ba2); color:white;
+            font-size:.93em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; transition:all .2s; margin-top:8px;
+        }
+        .continue-btn:hover { transform:scale(1.04); }
+
+        #finalScreen {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,.9); backdrop-filter:blur(10px);
+            align-items:center; justify-content:center; z-index:200; padding:18px;
+        }
+        .final-card {
+            background:linear-gradient(135deg,#e9d5ff,#d8b4fe);
+            border:4px solid #e0f2fe; border-radius:28px; padding:32px 22px;
+            max-width:390px; width:100%; text-align:center;
+            box-shadow:0 0 60px rgba(224,242,254,.4);
+            animation:popIn .5s cubic-bezier(.68,-.55,.27,1.55);
+        }
+        .final-trophy { font-size:4.5em; margin-bottom:8px; }
+        .final-title { font-family:'EasyFont',sans-serif; font-size:2.1em; font-weight:900; color:#e0f2fe; margin-bottom:4px; }
+        .final-sub { color:#1a1a1a; font-size:1.15em; margin-bottom:18px; }
+        .score-row {
+            display:flex; justify-content:space-around; margin:13px 0;
+            background:rgba(255,255,255,.07); border-radius:14px; padding:13px;
+        }
+        .score-item { text-align:center; }
+        .score-label { font-size:.7em; opacity:.7; text-transform:uppercase; letter-spacing:1px; }
+        .score-value { font-family:'EasyFont',sans-serif; font-size:1.7em; font-weight:900; color:#4c1d95; }
+        .score-cells { font-size:.72em; opacity:.6; }
+        .final-btn {
+            padding:13px 26px; border:none; border-radius:50px;
+            font-size:1.1em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; margin:5px; transition:all .2s;
+        }
+        .final-btn.primary { background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; }
+        .final-btn.secondary { background:rgba(255,255,255,.1); color:white; border:2px solid rgba(255,255,255,.3); }
+        .final-btn:hover { transform:translateY(-3px); }
+        .confetti-piece {
+            position:fixed; pointer-events:none; z-index:300;
+            animation:cfFall 3s ease-out forwards;
+        }
+        @keyframes cfFall {
+            0%{transform:translateY(-20px) rotateZ(0);opacity:1}
+            100%{transform:translateY(100vh) rotateZ(720deg);opacity:0}
+        }
+        @media(max-width:370px) {
+            .board { gap:3px; }
+            .cat-header { font-size:.6em; }
+            .cell { font-size:.95em; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="menuScreen">
+    <div class="menu-logo">🎬</div>
+    <div class="menu-title">JEOPARDY!</div>
+    <div class="menu-sub">You vs the AI — who knows more words?</div>
+    <div class="menu-card">
+        <h3>Choose your mode</h3>
+        <button class="mode-btn easy" onclick="startGame('easy')">
+            <div class="mode-icon">🖼️</div>
+            <div>
+                <div class="mode-name">Easy Mode</div>
+                <div class="mode-desc">See picture/emoji → choose the correct word</div>
+            </div>
+        </button>
+        <button class="mode-btn hard" onclick="startGame('hard')">
+            <div class="mode-icon">✏️</div>
+            <div>
+                <div class="mode-name">Hard Mode</div>
+                <div class="mode-desc">See picture/emoji → type the correct word</div>
+            </div>
+        </button>
+    </div>
+    <a class="back-link" href="index.html">← Back to Levels</a>
+</div>
+
+<div id="gameScreen">
+    <div class="top-bar">
+        <div class="player-box" id="playerBox">
+            <div class="player-label">You</div>
+            <div class="player-name">🧑 Player</div>
+            <div class="player-score" id="playerScore">0</div>
+        </div>
+        <button class="top-quit" onclick="confirmQuit()">✕ Quit</button>
+        <div class="player-box" id="aiBox">
+            <div class="player-label">AI</div>
+            <div class="player-name">🤖 Robot</div>
+            <div class="player-score" id="aiScore">0</div>
+        </div>
+    </div>
+    <div class="turn-banner" id="turnBanner">Your turn — pick a category!</div>
+    <div class="board-wrap">
+        <div class="board" id="board"></div>
+    </div>
+</div>
+
+<div id="questionModal">
+    <div class="q-card" id="qCard"></div>
+</div>
+
+<div id="finalScreen">
+    <div class="final-card" id="finalCard"></div>
+</div>
+
+<script>
+const CATEGORIES = {
+    'Jobs 👨‍🍳': [
+        {word:'cook',image:'https://i.imgur.com/07xcfJC.png'},
+        {word:'pilot',image:'https://i.imgur.com/yQF9IJF.png'},
+        {word:'vet',image:'https://i.imgur.com/1M3tb69.png'},
+        {word:'blogger',image:'https://i.imgur.com/iYEZGAm.png'},
+        {word:'artist',image:'https://i.imgur.com/Zqb55Ge.png'},
+        {word:'doctor',image:'https://i.imgur.com/yNkB4Fm.png'},
+        {word:'actor',image:'https://i.imgur.com/8AvIKar.png'},
+        {word:'waiter',image:'https://i.imgur.com/0I2Oogz.png'},
+        {word:'teacher',image:'https://i.imgur.com/EZhRVB4.png'},
+        {word:'writer',image:'https://i.imgur.com/YwnYOMO.png'},
+        {word:'builder',image:'https://i.imgur.com/lsZHlfw.png'},
+        {word:'manager',image:'https://i.imgur.com/7pZ1wjB.png'},
+        {word:'driver',image:'https://i.imgur.com/HKdawY1.png'},
+        {word:'singer',image:'https://i.imgur.com/OcUhgmH.png'},
+        {word:'shop assistant',image:'https://i.imgur.com/8sdy5Wj.png'},
+    ],
+    'Transport 🚲': [
+        {word:'bike',emoji:'🚲'},{word:'taxi',emoji:'🚕'},{word:'bus',emoji:'🚌'},
+        {word:'train',emoji:'🚂'},{word:'plane',emoji:'✈️'},{word:'helicopter',emoji:'🚁'},
+        {word:'boat',emoji:'⛵'},{word:'ship',emoji:'🚢'},{word:'lorry',emoji:'🚛'},
+        {word:'car',emoji:'🚗'},{word:'rocket',emoji:'🚀'},{word:'fly',emoji:'🛫'},
+        {word:'drive',emoji:'🚘'},{word:'ride',emoji:'🚴'},{word:'walk',emoji:'🚶'},
+    ],
+    'Countries 🌍': [
+        {word:'Russia',emoji:'🇷🇺'},{word:'Germany',emoji:'🇩🇪'},{word:'The USA',emoji:'🇺🇸'},
+        {word:'Italy',emoji:'🇮🇹'},{word:'Japan',emoji:'🇯🇵'},{word:'India',emoji:'🇮🇳'},
+        {word:'France',emoji:'🇫🇷'},{word:'China',emoji:'🇨🇳'},
+    ],
+    'Weather ☀️': [
+        {word:'hot',emoji:'🌡️'},{word:'cold',emoji:'🥶'},{word:'sunny',emoji:'☀️'},
+        {word:'cloudy',emoji:'☁️'},{word:'rainy',emoji:'🌧️'},{word:'snowy',emoji:'❄️'},
+        {word:'windy',emoji:'💨'},{word:'foggy',emoji:'🌫️'},{word:'winter',emoji:'⛄'},
+        {word:'spring',emoji:'🌸'},{word:'summer',emoji:'🏖️'},{word:'autumn',emoji:'🍂'},
+    ],
+    'Clothes 👕': [
+        {word:'T-shirt',emoji:'👕'},{word:'shirt',emoji:'👔'},{word:'shorts',emoji:'🩳'},
+        {word:'skirt',emoji:'👗'},{word:'trousers',emoji:'👖'},{word:'jeans',emoji:'👖'},
+        {word:'dress',emoji:'👗'},{word:'suit',emoji:'🤵'},{word:'coat',emoji:'🧥'},
+        {word:'jacket',emoji:'🧥'},{word:'boots',emoji:'👢'},{word:'shoes',emoji:'👟'},
+        {word:'hat',emoji:'🎩'},{word:'cap',emoji:'🧢'},{word:'scarf',emoji:'🧣'},
+        {word:'gloves',emoji:'🧤'},{word:'socks',emoji:'🧦'},
+    ],
+};
+
+const POINTS = [100, 200, 300, 400, 500];
+
+let currentMode = 'easy';
+let playerScore = 0;
+let aiScore = 0;
+let isPlayerTurn = true;
+let boardData = [];
+let currentQuestion = null;
+let aiThinkTimer = null;
+let allWords = [];
+
+function shuffle(arr) {
+    const a=[...arr];
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    return a;
+}
+
+function startGame(mode) {
+    currentMode = mode;
+    playerScore = 0; aiScore = 0; isPlayerTurn = true;
+    allWords = [];
+    Object.values(CATEGORIES).forEach(words => allWords.push(...words));
+
+    boardData = [];
+    Object.keys(CATEGORIES).forEach(cat => {
+        const pool = shuffle(CATEGORIES[cat]);
+        POINTS.forEach((pts, i) => {
+            boardData.push({ cat, pts, word: pool[i % pool.length], used: false, winner: null });
+        });
+    });
+
+    document.getElementById('menuScreen').style.display = 'none';
+    document.getElementById('finalScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'flex';
+    document.getElementById('gameScreen').style.flexDirection = 'column';
+    renderBoard();
+    updateHUD();
+    setTurn(true);
+}
+
+function renderBoard() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    const catNames = Object.keys(CATEGORIES);
+    catNames.forEach(cat => {
+        const h = document.createElement('div');
+        h.className = 'cat-header';
+        h.textContent = cat;
+        board.appendChild(h);
+    });
+    POINTS.forEach(pts => {
+        catNames.forEach(cat => {
+            const item = boardData.find(d => d.cat === cat && d.pts === pts);
+            const cell = document.createElement('div');
+            let cls = 'cell';
+            if(item.used) {
+                cls += ' used';
+                if(item.winner === 'player') cls += ' player-won';
+                else if(item.winner === 'ai') cls += ' ai-won';
+            }
+            cell.className = cls;
+            if(!item.used) {
+                cell.textContent = pts;
+                if(isPlayerTurn) cell.onclick = () => openQuestion(item);
+            }
+            board.appendChild(cell);
+        });
+    });
+}
+
+function setTurn(playerGoes) {
+    isPlayerTurn = playerGoes;
+    document.getElementById('playerBox').classList.toggle('active', playerGoes);
+    document.getElementById('aiBox').classList.toggle('active', !playerGoes);
+    const banner = document.getElementById('turnBanner');
+    if(playerGoes) {
+        banner.textContent = '🧑 Your turn — pick a category!';
+        renderBoard();
+    } else {
+        banner.textContent = '🤖 AI is choosing...';
+        renderBoard();
+        setTimeout(aiPickQuestion, 1200);
+    }
+}
+
+function updateHUD() {
+    document.getElementById('playerScore').textContent = playerScore;
+    document.getElementById('aiScore').textContent = aiScore;
+}
+
+function openQuestion(item) {
+    if(item.used) return;
+    currentQuestion = item;
+    const modal = document.getElementById('questionModal');
+    const card = document.getElementById('qCard');
+    modal.style.display = 'flex';
+    const w = item.word;
+    const visual = w.emoji
+        ? `<div class="q-emoji">${w.emoji}</div>`
+        : `<img src="${w.image}" class="q-img" alt="">`;
+
+    if(currentMode === 'easy') {
+        const wrongs = shuffle(allWords.filter(x => x.word !== w.word)).slice(0,3);
+        const options = shuffle([w, ...wrongs]);
+        card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div class="q-category">${item.cat}</div>
+                <div class="q-points">${item.pts} pts</div>
+            </div>
+            <div class="q-inner">
+                <div class="q-left">${visual}</div>
+                <div class="q-right">
+                    <div class="q-instruction">Choose the correct word:</div>
+                    <div class="options-grid">
+                        ${options.map(opt =>
+                            `<button class="opt-btn" onclick="checkEasy('${opt.word.replace(/'/g,"\\'")}',this)">${opt.word}</button>`
+                        ).join('')}
+                    </div>
+                </div>
+            </div>`;
+    } else {
+        card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div class="q-category">${item.cat}</div>
+                <div class="q-points">${item.pts} pts</div>
+            </div>
+            <div class="q-inner">
+                <div class="q-left">${visual}</div>
+                <div class="q-right">
+                    <div class="q-instruction">Type the correct word:</div>
+                    <input class="hard-input" id="hardInput" type="text"
+                        placeholder="Type here..." autocomplete="off"
+                        autocorrect="off" autocapitalize="off" spellcheck="false"
+                        onkeydown="if(event.key==='Enter')checkHard()">
+                    <button class="check-btn" onclick="checkHard()">✅ Check</button>
+                </div>
+            </div>`;
+        setTimeout(() => { const i=document.getElementById('hardInput'); if(i)i.focus(); }, 300);
+    }
+}
+
+function checkEasy(selected, btn) {
+    document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+    const correct = currentQuestion.word.word;
+    const isRight = selected === correct;
+    btn.classList.add(isRight ? 'correct' : 'wrong');
+    if(!isRight) document.querySelectorAll('.opt-btn').forEach(b => { if(b.textContent===correct) b.classList.add('correct'); });
+    applyResult(isRight, correct, true);
+}
+
+function checkHard() {
+    const inp = document.getElementById('hardInput');
+    if(!inp) return;
+    const val = inp.value.trim().toLowerCase();
+    const correct = currentQuestion.word.word.toLowerCase();
+    const isRight = val === correct;
+    inp.disabled = true;
+    document.querySelector('.check-btn').disabled = true;
+    inp.classList.add(isRight ? 'correct' : 'wrong');
+    applyResult(isRight, currentQuestion.word.word, true);
+}
+
+function applyResult(isRight, correctWord, isPlayer) {
+    const pts = currentQuestion.pts;
+    if(isRight) {
+        if(isPlayer) { playerScore += pts; currentQuestion.winner = 'player'; }
+        else { aiScore += pts; currentQuestion.winner = 'ai'; }
+        if('vibrate' in navigator && isPlayer) navigator.vibrate([30,20,30]);
+    }
+    currentQuestion.used = true;
+    updateHUD();
+
+    const card = document.getElementById('qCard');
+    const fb = document.createElement('div');
+    fb.className = 'feedback ' + (isRight ? 'correct' : 'wrong');
+    if(isPlayer) {
+        fb.innerHTML = isRight ? `🎉 Correct! +${pts} points!` : `❌ The answer was: <strong>${correctWord}</strong>`;
+    } else {
+        fb.innerHTML = isRight ? `🤖 AI got it right! +${pts} pts` : `🤖 AI was wrong! Correct: <strong>${correctWord}</strong>`;
+    }
+    card.appendChild(fb);
+
+    const btn = document.createElement('button');
+    btn.className = 'continue-btn';
+    btn.textContent = isPlayer ? 'Continue →' : 'Your turn →';
+    btn.onclick = () => {
+        document.getElementById('questionModal').style.display = 'none';
+        renderBoard();
+        if(!checkGameOver()) setTurn(isPlayer ? false : true);
+    };
+    card.appendChild(btn);
+}
+
+function aiPickQuestion() {
+    const available = boardData.filter(d => !d.used);
+    if(!available.length) { checkGameOver(); return; }
+    const sorted = [...available].sort((a,b) => b.pts - a.pts);
+    const pick = Math.random() < 0.6 ? sorted[0] : available[Math.floor(Math.random()*available.length)];
+    showAIQuestion(pick);
+}
+
+function showAIQuestion(item) {
+    currentQuestion = item;
+    const modal = document.getElementById('questionModal');
+    const card = document.getElementById('qCard');
+    modal.style.display = 'flex';
+    const w = item.word;
+    const visual = w.emoji ? `<div class="q-emoji">${w.emoji}</div>` : `<img src="${w.image}" class="q-img" alt="">`;
+    card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="q-category">${item.cat}</div>
+            <div class="q-points">${item.pts} pts</div>
+        </div>
+        <div class="q-inner">
+            <div class="q-left">${visual}</div>
+            <div class="q-right">
+                <div class="ai-thinking-box">
+                    <div style="color:#1a1a1a;font-weight:700;margin-bottom:5px">🤖 AI is thinking...</div>
+                    <div class="ai-dots">💭</div>
+                    <div class="ai-answer-reveal" id="aiReveal" style="display:none"></div>
+                </div>
+            </div>
+        </div>`;
+    const thinkTime = 1500 + Math.random() * 1000;
+    aiThinkTimer = setTimeout(() => revealAIAnswer(item), thinkTime);
+}
+
+function revealAIAnswer(item) {
+    const accuracy = currentMode === 'easy' ? 0.82 : 0.68;
+    const isRight = Math.random() < accuracy;
+    const reveal = document.getElementById('aiReveal');
+    if(!reveal) return;
+    document.querySelector('.ai-dots').style.display = 'none';
+    if(isRight) {
+        reveal.textContent = `✅ "${item.word.word}"`;
+        reveal.style.color = '#2ecc71';
+    } else {
+        const wrong = shuffle(allWords.filter(x => x.word !== item.word.word))[0];
+        reveal.textContent = `❌ "${wrong.word}"`;
+        reveal.style.color = '#e74c3c';
+    }
+    reveal.style.display = 'block';
+    applyResult(isRight, item.word.word, false);
+}
+
+function checkGameOver() {
+    if(boardData.some(d => !d.used)) return false;
+    showFinal();
+    return true;
+}
+
+function showFinal() {
+    document.getElementById('questionModal').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('finalScreen').style.display = 'flex';
+    const playerWins = playerScore > aiScore;
+    const tie = playerScore === aiScore;
+    let trophy, title, sub;
+    if(tie)           { trophy='🤝'; title="It's a Tie!"; sub='Perfectly matched!'; }
+    else if(playerWins){ trophy='🏆'; title='You Win!'; sub='You beat the AI! 🎉'; showConfetti(); }
+    else               { trophy='🤖'; title='AI Wins!'; sub='Better luck next time!'; }
+    const pw = boardData.filter(d=>d.winner==='player').length;
+    const aw = boardData.filter(d=>d.winner==='ai').length;
+    document.getElementById('finalCard').innerHTML = `
+        <div class="final-trophy">${trophy}</div>
+        <div class="final-title">${title}</div>
+        <div class="final-sub">${sub}</div>
+        <div class="score-row">
+            <div class="score-item">
+                <div class="score-label">🧑 You</div>
+                <div class="score-value">${playerScore}</div>
+                <div class="score-cells">${pw} cells</div>
+            </div>
+            <div class="score-item" style="display:flex;align-items:center;">
+                <div style="color:#1a1a1a;font-size:1.3em;font-weight:900">VS</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">🤖 AI</div>
+                <div class="score-value">${aiScore}</div>
+                <div class="score-cells">${aw} cells</div>
+            </div>
+        </div>
+        <div>
+            <button class="final-btn primary" onclick="startGame(currentMode)">🔄 Play Again</button>
+            <button class="final-btn secondary" onclick="backToMenu()">🏠 Menu</button>
+        </div>`;
+}
+
+function backToMenu() {
+    if(aiThinkTimer) clearTimeout(aiThinkTimer);
+    ['finalScreen','gameScreen','questionModal'].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.display = 'none';
+    });
+    document.getElementById('menuScreen').style.display = 'flex';
+}
+
+function confirmQuit() { if(confirm('Quit the game?')) backToMenu(); }
+
+function showConfetti() {
+    const colors=['#e0f2fe','#ff6b9d','#4facfe','#43e97b','#f7971e','#a18cd1'];
+    for(let i=0;i<80;i++) {
+        setTimeout(()=>{
+            const c=document.createElement('div');
+            c.className='confetti-piece';
+            c.style.cssText=`left:${Math.random()*100}%;top:-10px;
+                background:${colors[Math.floor(Math.random()*colors.length)]};
+                border-radius:${Math.random()>.5?'50%':'0'};
+                width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+                animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.5}s;`;
+            document.body.appendChild(c);
+            setTimeout(()=>c.remove(),4000);
+        },i*25);
+    }
+}
+</script>
+</body>
+</html>

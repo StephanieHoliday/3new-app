@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🐍 Word Snake — Level 1</title>
+        <style>
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont.otf') format('opentype'); font-weight:400; font-style:normal; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Bold.otf') format('opentype'); font-weight:700 900; font-style:normal; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Italic.otf') format('opentype'); font-weight:400; font-style:italic; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Bold_Italic.otf') format('opentype'); font-weight:700 900; font-style:italic; }
+        @font-face { font-family:'EasySansRound'; src:url('EasyFont/EasySansRound.otf') format('opentype'); font-weight:400 900; font-style:normal; }
+    </style>
+    <style>
+
+        /* ── SHARED BASE ── */
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        :root {
+            --green:  #10b981; --green-dark: #059669;
+            --cyan:   #06b6d4; --cyan-dark:  #0891b2;
+            --teal:   #14b8a6;
+            --orange: #f97316;
+            --purple: #8b5cf6;
+            --card-bg: rgba(255,255,255,0.98);
+            --shadow: 0 10px 40px rgba(0,0,0,0.15);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        body {
+            font-family: 'EasySansRound', sans-serif;
+            background: linear-gradient(135deg, #021a0e 0%, #052e16 50%, #021a0e 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content:''; position:fixed; inset:0;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(16,185,129,.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(6,182,212,.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(20,184,166,.2) 0%, transparent 50%);
+            pointer-events:none; z-index:0;
+        }
+        /* Back button */
+        .back-btn {
+            background: rgba(255,255,255,0.9); border: 2px solid rgba(6,182,212,0.3);
+            padding: 12px 24px; border-radius: 25px; font-size: 16px; font-weight: 700;
+            cursor: pointer; margin-bottom: 20px; display: inline-block;
+            box-shadow: var(--shadow); transition: var(--transition);
+            font-family: 'EasySansRound', sans-serif; color: var(--text-dark);
+            text-decoration: none;
+        }
+        .back-btn:hover { transform: translateY(-2px); }
+        /* Titles */
+        h2 {
+            font-family: 'EasyFont', sans-serif; font-size: 36px; font-weight: 800;
+            color: white; text-align: center; margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        /* Cards — match index level cards */
+        .card-green  { border-color: #10b981 !important; background: linear-gradient(135deg, #d1fae5, #a7f3d0) !important; }
+        .card-cyan   { border-color: #06b6d4 !important; background: linear-gradient(135deg, #cffafe, #a5f3fc) !important; }
+        .card-orange { border-color: #f97316 !important; background: linear-gradient(135deg, #fed7aa, #fdba74) !important; }
+        .card-purple { border-color: #8b5cf6 !important; background: linear-gradient(135deg, #e9d5ff, #d8b4fe) !important; }
+        .card-pink   { border-color: #ec4899 !important; background: linear-gradient(135deg, #fce7f3, #fbcfe8) !important; }
+        .card-teal   { border-color: #14b8a6 !important; background: linear-gradient(135deg, #ccfbf1, #99f6e4) !important; }
+
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+        body {
+            font-family:'EasySansRound',sans-serif;
+            background: linear-gradient(135deg, #021a0e 0%, #052e16 50%, #021a0e 100%);
+            min-height:100vh; color:white;
+            touch-action:manipulation; user-select:none; overflow:hidden;
+        }
+
+        /* ── MENU ── */
+        #menuScreen {
+            display:flex; flex-direction:column; align-items:center;
+            justify-content:center; min-height:100vh; padding:20px; gap:18px;
+        }
+        .menu-title {
+            font-family:'EasyFont',sans-serif; font-size:3.2em; font-weight:900;
+            color: #4ade80; text-shadow: 3px 3px 0 #052e16, 0 0 25px rgba(74,222,128,.6);
+            text-align:center;
+        }
+        .menu-sub {
+            color:#ffffff; font-size:1.15em; text-align:center;
+            line-height:1.7; max-width:350px;
+        }
+        .menu-card {
+            background:rgba(255,255,255,.06); border:2px solid rgba(16,185,129,.4);
+            border-radius:25px; padding:22px; width:100%; max-width:380px;
+        }
+        .menu-card h3 { color:#1a1a1a; margin-bottom:12px; font-size:1.15em; text-align:center; }
+        .mode-btn {
+            display:flex; align-items:center; gap:12px; width:100%;
+            padding:14px 16px; margin:8px 0; border:none; border-radius:16px;
+            font-size:1.1em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; transition:all .2s; text-align:left;
+        }
+        .mode-btn.easy { background:linear-gradient(135deg,#16a34a,#4ade80); color:#052e16; }
+        .mode-btn.hard { background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; }
+        .mode-btn:hover { transform:translateY(-2px) scale(1.02); }
+        .mode-icon { font-size:1.7em; flex-shrink:0; }
+        .mode-desc { font-size:.88em; font-weight:700; margin-top:2px; color:#1a1a1a; opacity:1; }
+        .back-link {
+            color:rgba(255,255,255,.5); text-decoration:none; font-weight:700;
+            font-size:1.05em; padding:10px 22px; border:1px solid rgba(255,255,255,.2);
+            border-radius:50px; transition:all .2s;
+        }
+        .back-link:hover { background:rgba(255,255,255,.08); }
+
+        /* ── GAME SCREEN ── */
+        #gameScreen { display:none; flex-direction:column; height:100vh; width:100vw; }
+
+        /* HUD */
+        .hud {
+            display:flex; justify-content:space-between; align-items:center;
+            padding:7px 12px; background:rgba(0,0,0,.7); flex-shrink:0; gap:6px;
+        }
+        .hud-score {
+            font-family:'EasyFont',sans-serif; font-size:1.2em; font-weight:900; color:#059669;
+        }
+        .hud-info { color:#065f46; font-size:.95em; font-weight:700; }
+        .hud-quit {
+            background:rgba(255,255,255,.1); color:white; border:1px solid rgba(255,255,255,.2);
+            padding:5px 12px; border-radius:14px; font-size:.88em; font-weight:700;
+            cursor:pointer; font-family:'EasySansRound',sans-serif;
+        }
+
+        /* CANVAS */
+        .canvas-wrap {
+            flex:1; display:flex; align-items:center; justify-content:center;
+            background:#021a0e; overflow:hidden; position:relative;
+        }
+        #snakeCanvas { display:block; }
+
+        /* TOUCH CONTROLS */
+        .dpad {
+            display:grid; grid-template-columns:repeat(3,1fr);
+            gap:6px; padding:10px 12px; background:rgba(0,0,0,.6);
+            flex-shrink:0; width:100%; max-width:340px; margin:0 auto;
+        }
+        .dpad-btn {
+            background:rgba(74,222,128,.2); border:2px solid rgba(74,222,128,.5);
+            color:#059669; border-radius:16px; font-size:1.8em; cursor:pointer;
+            padding:14px 0; text-align:center; transition:all .1s;
+            -webkit-tap-highlight-color:transparent; min-height:60px;
+            display:flex; align-items:center; justify-content:center;
+        }
+        .dpad-btn:active { background:rgba(74,222,128,.55); transform:scale(.9); }
+        .dpad-blank { background:none; border:none; }
+
+        /* QUESTION MODAL */
+        #questionModal {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,.85); backdrop-filter:blur(6px);
+            align-items:center; justify-content:center; z-index:100; padding:16px;
+        }
+        .q-card {
+            background:linear-gradient(135deg,#052e16,#065f46);
+            border:3px solid #10b981; border-radius:24px;
+            padding:28px 22px; max-width:360px; width:100%;
+            text-align:center; box-shadow:0 0 40px rgba(74,222,128,.4);
+            animation:popIn .35s cubic-bezier(.68,-.55,.27,1.55);
+        }
+        @keyframes popIn { from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1} }
+        .q-counter { color:#1a1a1a; font-size:.88em; font-weight:700; margin-bottom:6px; }
+        .q-emoji { font-size:5em; line-height:1.1; margin:6px 0 10px; }
+        .q-prompt { color:#065f46; font-size:1em; font-weight:700; margin-bottom:14px; }
+        .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+        .opt-btn {
+            background:rgba(74,222,128,.12); border:2px solid rgba(74,222,128,.35);
+            color:white; padding:16px 10px; border-radius:13px; font-size:1.05em;
+            font-weight:900; cursor:pointer; font-family:'EasySansRound',sans-serif;
+            transition:all .15s; line-height:1.2;
+        }
+        .opt-btn:hover { background:rgba(74,222,128,.28); border-color:#059669; transform:scale(1.02); }
+        .opt-btn:active { transform:scale(.97); }
+        .opt-btn.correct { background:linear-gradient(135deg,#166534,#22c55e) !important; border-color:#22c55e !important; }
+        .opt-btn.wrong   { background:linear-gradient(135deg,#7f1d1d,#ef4444) !important; border-color:#ef4444 !important; }
+
+        /* Hard mode */
+        .hard-wrap { display:flex; flex-direction:column; gap:9px; }
+        .hard-input {
+            width:100%; padding:13px 14px; border-radius:13px;
+            border:2px solid rgba(74,222,128,.4); background:rgba(255,255,255,.08);
+            color:white; font-size:1.05em; font-weight:700;
+            font-family:'EasySansRound',sans-serif; text-align:center; outline:none;
+        }
+        .hard-input::placeholder { color:rgba(255,255,255,.35); }
+        .hard-input:focus { border-color:#059669; background:rgba(74,222,128,.12); }
+        .hard-input.correct { border-color:#22c55e; background:rgba(34,197,94,.15); }
+        .hard-input.wrong   { border-color:#ef4444; background:rgba(239,68,68,.15); }
+        .hard-row { display:flex; gap:8px; }
+        .hard-check {
+            flex:1; padding:13px; border:none; border-radius:13px;
+            background:linear-gradient(135deg,#16a34a,#4ade80); color:#052e16;
+            font-size:.95em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif;
+        }
+        .hint-btn {
+            padding:13px 14px; border:2px dashed rgba(251,191,36,.5);
+            border-radius:13px; background:rgba(251,191,36,.1);
+            color:#fbbf24; font-size:1em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; white-space:nowrap;
+        }
+        .hint-reveal {
+            background:rgba(251,191,36,.15); border:2px solid rgba(251,191,36,.4);
+            border-radius:12px; padding:10px; text-align:center;
+            font-family:'EasyFont',sans-serif; font-size:1.3em; font-weight:900;
+            color:#fbbf24; display:none;
+        }
+
+        /* END MODAL */
+        #endModal {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,.88); backdrop-filter:blur(8px);
+            align-items:center; justify-content:center; z-index:200; padding:20px;
+        }
+        .end-card {
+            background:linear-gradient(135deg,#052e16,#065f46);
+            border:3px solid #10b981; border-radius:28px; padding:32px 22px;
+            max-width:340px; width:100%; text-align:center;
+            box-shadow:0 0 60px rgba(74,222,128,.4);
+            animation:popIn .5s cubic-bezier(.68,-.55,.27,1.55);
+        }
+        .end-emoji { font-size:4.5em; margin-bottom:8px; }
+        .end-title { font-family:'EasyFont',sans-serif; font-size:2.2em; font-weight:900; color:#059669; margin-bottom:6px; }
+        .end-sub { color:#065f46; font-size:.95em; margin-bottom:20px; line-height:1.7; }
+        .end-btn {
+            padding:13px 26px; border:none; border-radius:50px;
+            font-size:1.1em; font-weight:900; cursor:pointer;
+            font-family:'EasySansRound',sans-serif; margin:5px; transition:all .2s;
+        }
+        .end-btn.primary { background:linear-gradient(135deg,#16a34a,#4ade80); color:#052e16; }
+        .end-btn.secondary { background:rgba(255,255,255,.1); color:white; border:2px solid rgba(255,255,255,.3); }
+        .end-btn:hover { transform:translateY(-2px); }
+
+        .confetti-piece {
+            position:fixed; pointer-events:none; z-index:300;
+            animation:cfFall 3.5s ease-out forwards;
+        }
+        @keyframes cfFall {
+            0%{transform:translateY(-20px) rotateZ(0);opacity:1}
+            100%{transform:translateY(105vh) rotateZ(720deg);opacity:0}
+        }
+        .flash-overlay {
+            position:fixed; inset:0; pointer-events:none; z-index:50;
+            animation:flashAnim .35s ease-out forwards;
+        }
+        @keyframes flashAnim { 0%{opacity:.5} 100%{opacity:0} }
+
+        /* score pop */
+        .score-pop {
+            position:fixed; pointer-events:none; z-index:60;
+            font-family:'EasyFont',sans-serif; font-size:1.5em; font-weight:900;
+            color:#059669; text-shadow:0 0 8px rgba(74,222,128,.6);
+            animation:sPop 1s ease-out forwards;
+            left:50%; transform:translateX(-50%);
+        }
+        @keyframes sPop {
+            0%{opacity:1;top:50%}
+            100%{opacity:0;top:30%}
+        }
+    </style>
+</head>
+<body>
+
+<!-- MENU -->
+<div id="menuScreen">
+    <div style="font-size:3em">🐍</div>
+    <div class="menu-title">WORD SNAKE</div>
+    <div class="menu-sub">
+        Eat the apple 🍎 → answer a question! 🎯<br>
+        Right answer = +10 points 🐍<br>
+        Wrong answer = try again until you get it right!<br>
+        <strong style="color:#fbbf24">Goal: reach 100 points!</strong>
+    </div>
+    <div class="menu-card">
+        <h3>Choose your mode</h3>
+        <button class="mode-btn easy" onclick="startGame('easy')">
+            🌟 Easy Mode<br>
+            <small style="color:#052e16;font-weight:700">See emoji → choose the word</small>
+        </button>
+        <button class="mode-btn hard" onclick="startGame('hard')">
+            🔥 Hard Mode<br>
+            <small style="color:#fff;font-weight:700">See emoji → type the word</small>
+        </button>
+    </div>
+    <a class="back-link" href="index.html">← Back to Levels</a>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen">
+    <div class="hud">
+        <div class="hud-score">🐍 <span id="scoreVal">0</span></div>
+        <div class="hud-info">🎯 Goal: 100 pts</div>
+        <button class="hud-quit" onclick="confirmQuit()">✕ Quit</button>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="snakeCanvas"></canvas>
+    </div>
+    <div style="padding:4px 10px;background:rgba(0,0,0,.4);flex-shrink:0">
+        <div style="height:6px;background:rgba(255,255,255,.1);border-radius:3px">
+            <div id="progressFill" style="height:100%;background:linear-gradient(90deg,#16a34a,#10b981);border-radius:3px;width:0%;transition:width .4s"></div>
+        </div>
+    </div>
+    <div class="dpad">
+        <div class="dpad-blank"></div>
+        <div class="dpad-btn" ontouchstart="setDir(0,-1,event)" onclick="setDir(0,-1,event)">▲</div>
+        <div class="dpad-blank"></div>
+        <div class="dpad-btn" ontouchstart="setDir(-1,0,event)" onclick="setDir(-1,0,event)">◀</div>
+        <div class="dpad-blank"></div>
+        <div class="dpad-btn" ontouchstart="setDir(1,0,event)"  onclick="setDir(1,0,event)">▶</div>
+        <div class="dpad-blank"></div>
+        <div class="dpad-btn" ontouchstart="setDir(0,1,event)"  onclick="setDir(0,1,event)">▼</div>
+        <div class="dpad-blank"></div>
+    </div>
+</div>
+
+<!-- QUESTION -->
+<div id="questionModal">
+    <div class="q-card" id="qCard"></div>
+</div>
+
+<!-- END -->
+<div id="endModal">
+    <div class="end-card">
+        <div class="end-emoji" id="endEmoji"></div>
+        <div class="end-title" id="endTitle"></div>
+        <div class="end-sub"   id="endSub"></div>
+        <div>
+            <button class="end-btn primary"    onclick="startGame(currentMode)">🔄 Play Again</button>
+            <button class="end-btn secondary"  onclick="goMenu()">🏠 Menu</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ══════════ VOCABULARY ══════════
+const VOCABULARY = shuffle([
+    {word:'alligator',emoji:'🐊'},{word:'bear',emoji:'🐻'},{word:'cat',emoji:'🐱'},
+    {word:'dog',emoji:'🐶'},{word:'elephant',emoji:'🐘'},{word:'fish',emoji:'🐟'},
+    {word:'goat',emoji:'🐐'},{word:'horse',emoji:'🐴'},{word:'iguana',emoji:'🦎'},
+    {word:'jaguar',emoji:'🐆'},{word:'kangaroo',emoji:'🦘'},{word:'lion',emoji:'🦁'},
+    {word:'monkey',emoji:'🐒'},{word:'octopus',emoji:'🐙'},{word:'penguin',emoji:'🐧'},
+    {word:'raccoon',emoji:'🦝'},{word:'snake',emoji:'🐍'},{word:'toucan',emoji:'🦜'},
+    {word:'worm',emoji:'🪱'},{word:'zebra',emoji:'🦓'},
+    {word:'zero',emoji:'0️⃣'},{word:'one',emoji:'1️⃣'},{word:'two',emoji:'2️⃣'},
+    {word:'three',emoji:'3️⃣'},{word:'four',emoji:'4️⃣'},{word:'five',emoji:'5️⃣'},
+    {word:'six',emoji:'6️⃣'},{word:'seven',emoji:'7️⃣'},{word:'eight',emoji:'8️⃣'},
+    {word:'nine',emoji:'9️⃣'},{word:'ten',emoji:'🔟'},
+    {word:'yellow',emoji:'🟡'},{word:'orange',emoji:'🟠'},{word:'red',emoji:'🔴'},
+    {word:'purple',emoji:'🟣'},{word:'blue',emoji:'🔵'},{word:'green',emoji:'🟢'},
+    {word:'pink',emoji:'🩷'},{word:'brown',emoji:'🟤'},{word:'black',emoji:'⚫'},
+    {word:'grey',emoji:'🩶'},{word:'white',emoji:'⚪'},
+    {word:'mother',emoji:'👩'},{word:'father',emoji:'👨'},{word:'sister',emoji:'👧'},
+    {word:'brother',emoji:'👦'},{word:'grandfather',emoji:'👴'},{word:'grandmother',emoji:'👵'},
+    {word:'uncle',emoji:'🧔'},{word:'aunt',emoji:'👩‍🦳'},{word:'cousin',emoji:'🧒'},
+    {word:'big',emoji:'🐘'},{word:'little',emoji:'🐭'},{word:'angry',emoji:'😠'},
+    {word:'kind',emoji:'😊'},{word:'sad',emoji:'😢'},{word:'happy',emoji:'😄'},
+    {word:'old',emoji:'👴'},{word:'young',emoji:'👶'},{word:'silly',emoji:'🤪'},
+    {word:'clever',emoji:'🧠'},{word:'cute',emoji:'🥰'},
+    {word:'Monday',emoji:'📅'},{word:'Tuesday',emoji:'📆'},{word:'Wednesday',emoji:'🗓️'},
+    {word:'Thursday',emoji:'📅'},{word:'Friday',emoji:'🎉'},{word:'Saturday',emoji:'😴'},
+    {word:'Sunday',emoji:'☀️'},
+    {word:'head',emoji:'🗣️'},{word:'ear',emoji:'👂'},{word:'eye',emoji:'👁️'},
+    {word:'nose',emoji:'👃'},{word:'mouth',emoji:'👄'},{word:'hand',emoji:'✋'},
+    {word:'arm',emoji:'💪'},{word:'leg',emoji:'🦵'},{word:'foot',emoji:'🦶'},
+    {word:'tooth',emoji:'🦷'},
+    {word:'run',emoji:'🏃'},{word:'jump',emoji:'🤸'},{word:'swim',emoji:'🏊'},
+    {word:'sleep',emoji:'😴'},{word:'sing',emoji:'🎤'},{word:'dance',emoji:'💃'},
+    {word:'read',emoji:'📖'},{word:'write',emoji:'✍️'},{word:'eat',emoji:'🍽️'},
+    {word:'drink',emoji:'🥤'},{word:'listen',emoji:'🎧'},{word:'look',emoji:'👀'},
+]);
+
+function shuffle(arr) {
+    const a=[...arr];
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    return a;
+}
+
+// ══════════ SNAKE CONFIG ══════════
+const WIN_SCORE  = 100;
+const BLOCKS_FOR_Q = 3;   // collect 3 food items → question
+let CELL = 20;
+let COLS, ROWS;
+
+// ══════════ STATE ══════════
+let snake, dir, nextDir, food, score, blocksCollected;
+let gameLoop, gameRunning, waitingQ;
+let wordQueue, currentWord, currentMode;
+let questionsAnswered = 0, questionsCorrect = 0;
+
+const canvas = document.getElementById('snakeCanvas');
+const ctx    = canvas.getContext('2d');
+
+// ══════════ START ══════════
+function startGame(mode) {
+    currentMode = mode;
+    document.getElementById('menuScreen').style.display   = 'none';
+    document.getElementById('endModal').style.display     = 'none';
+    document.getElementById('questionModal').style.display= 'none';
+    document.getElementById('gameScreen').style.display   = 'flex';
+    document.getElementById('gameScreen').style.flexDirection = 'column';
+
+    // Size canvas
+    const wrap = document.getElementById('canvasWrap');
+    const W = wrap.clientWidth  || window.innerWidth;
+    const H = wrap.clientHeight || (window.innerHeight - 180);
+    CELL = Math.floor(Math.min(W, H) / 20);
+    CELL = Math.max(16, Math.min(CELL, 28));
+    COLS = Math.floor(W / CELL);
+    ROWS = Math.floor(H / CELL);
+    canvas.width  = COLS * CELL;
+    canvas.height = ROWS * CELL;
+
+    // Init
+    const cx = Math.floor(COLS/2), cy = Math.floor(ROWS/2);
+    snake = [{x:cx,y:cy},{x:cx-1,y:cy},{x:cx-2,y:cy}];
+    dir = {x:1,y:0}; nextDir = {x:1,y:0};
+    score = 0; blocksCollected = 0;
+    questionsAnswered = 0; questionsCorrect = 0;
+    gameRunning = true; waitingQ = false;
+    wordQueue = shuffle([...VOCABULARY]);
+
+    placeFood();
+    updateHUD();
+    setupControls();
+    clearInterval(gameLoop);
+    gameLoop = setInterval(tick, 420);
+}
+
+// ══════════ GAME LOOP ══════════
+function tick() {
+    if(!gameRunning || waitingQ) return;
+    dir = nextDir;
+    const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+
+    // Wall collision
+    if(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS) { endGame(false); return; }
+    // Self collision
+    if(snake.some(s=>s.x===head.x&&s.y===head.y)) { endGame(false); return; }
+
+    snake.unshift(head);
+
+    if(head.x===food.x && head.y===food.y) {
+        // Ate food — always show question
+        placeFood();
+        draw();
+        showQuestion();
+    } else {
+        snake.pop();
+    }
+    draw();
+}
+
+// ══════════ FOOD ══════════
+function placeFood() {
+    const margin = 3; // stay away from walls
+    let pos;
+    let attempts = 0;
+    do {
+        pos = {
+            x: margin + Math.floor(Math.random() * (COLS - margin * 2)),
+            y: margin + Math.floor(Math.random() * (ROWS - margin * 2))
+        };
+        attempts++;
+        if(attempts > 100) break; // safety fallback
+    } while(snake.some(s=>s.x===pos.x&&s.y===pos.y));
+    food = pos;
+}
+
+// ══════════ DRAW ══════════
+function draw() {
+    // Background
+    ctx.fillStyle = '#021a0e';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(74,222,128,.12)';
+    ctx.lineWidth = .5;
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) ctx.strokeRect(c*CELL,r*CELL,CELL,CELL);
+
+    // Food (apple)
+    if(food) {
+        ctx.fillStyle = '#ef4444';
+        const fx=food.x*CELL, fy=food.y*CELL, r=CELL/2-2;
+        ctx.beginPath();
+        ctx.arc(fx+CELL/2, fy+CELL/2, r, 0, Math.PI*2);
+        ctx.fill();
+        // shine
+        ctx.fillStyle='rgba(255,255,255,.35)';
+        ctx.beginPath();
+        ctx.arc(fx+CELL/2-r*.2, fy+CELL/2-r*.2, r*.3, 0, Math.PI*2);
+        ctx.fill();
+        // stem
+        ctx.strokeStyle='#a7f3d0'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(fx+CELL/2,fy+2); ctx.lineTo(fx+CELL/2,fy+5); ctx.stroke();
+    }
+
+    // Snake
+    snake.forEach((seg, i) => {
+        const x=seg.x*CELL, y=seg.y*CELL;
+        const isHead = i===0;
+        // Body gradient: head bright, tail darker
+        const ratio = i/snake.length;
+        const g = Math.floor(222 - ratio*100);
+        ctx.fillStyle = isHead ? '#10b981' : `rgb(22,${g},80)`;
+        ctx.beginPath();
+        const r = isHead ? CELL/2-1 : CELL/2-2;
+        ctx.roundRect(x+1, y+1, CELL-2, CELL-2, isHead?6:4);
+        ctx.fill();
+
+        // Eyes on head
+        if(isHead) {
+            ctx.fillStyle = '#021a0e';
+            const eyeR = CELL*.1;
+            let ex1=x+CELL/2, ey1=y+CELL/2, ex2=x+CELL/2, ey2=y+CELL/2;
+            if(dir.x===1)      { ex1=x+CELL*.7; ey1=y+CELL*.3; ex2=x+CELL*.7; ey2=y+CELL*.7; }
+            else if(dir.x===-1){ ex1=x+CELL*.3; ey1=y+CELL*.3; ex2=x+CELL*.3; ey2=y+CELL*.7; }
+            else if(dir.y===-1){ ex1=x+CELL*.3; ey1=y+CELL*.3; ex2=x+CELL*.7; ey2=y+CELL*.3; }
+            else               { ex1=x+CELL*.3; ey1=y+CELL*.7; ex2=x+CELL*.7; ey2=y+CELL*.7; }
+            ctx.beginPath(); ctx.arc(ex1,ey1,eyeR,0,Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ex2,ey2,eyeR,0,Math.PI*2); ctx.fill();
+        }
+    });
+
+    // (no block counter needed — question appears after every food)
+}
+
+// ══════════ CONTROLS ══════════
+function setDir(x, y, e) {
+    if(e) e.preventDefault();
+    if(!gameRunning || waitingQ) return;
+    // Prevent 180° turn
+    if(x===1&&dir.x===-1) return;
+    if(x===-1&&dir.x===1) return;
+    if(y===1&&dir.y===-1) return;
+    if(y===-1&&dir.y===1) return;
+    nextDir = {x,y};
+}
+
+function setupControls() {
+    document.onkeydown = e => {
+        const map = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+        if(map[e.key]) { e.preventDefault(); setDir(...map[e.key]); }
+    };
+    // Swipe
+    let tx=0,ty=0;
+    canvas.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+    canvas.addEventListener('touchend',e=>{
+        const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+        if(Math.abs(dx)<15&&Math.abs(dy)<15) return;
+        if(Math.abs(dx)>Math.abs(dy)) setDir(dx>0?1:-1,0);
+        else setDir(0,dy>0?1:-1);
+    },{passive:true});
+}
+
+// ══════════ QUESTION ══════════
+function showQuestion() {
+    waitingQ = true;
+    if(wordQueue.length===0) wordQueue = shuffle([...VOCABULARY]);
+    currentWord = wordQueue.pop();
+    questionsAnswered++;
+
+    const card = document.getElementById('qCard');
+    const w = currentWord;
+
+    if(currentMode==='easy') {
+        const wrongs = shuffle(VOCABULARY.filter(v=>v.word!==w.word)).slice(0,3);
+        const opts   = shuffle([w,...wrongs]);
+        card.innerHTML = `
+            <div class="q-counter">Question ${questionsAnswered} • Score: ${score}</div>
+            <div class="q-emoji">${w.emoji}</div>
+            <div class="q-prompt">What is this? Choose the correct word:</div>
+            <div class="options-grid">
+                ${opts.map(o=>`
+                    <button class="opt-btn" onclick="checkEasy('${o.word.replace(/'/g,"\\'")}',this)">
+                        ${o.word}
+                    </button>`).join('')}
+            </div>`;
+    } else {
+        card.innerHTML = `
+            <div class="q-counter">Question ${questionsAnswered} • Score: ${score}</div>
+            <div class="q-emoji">${w.emoji}</div>
+            <div class="q-prompt">What is this? Type the word:</div>
+            <div class="hard-wrap">
+                <input class="hard-input" id="hardIn" type="text"
+                    placeholder="type here..." autocomplete="off"
+                    autocorrect="off" autocapitalize="off" spellcheck="false"
+                    onkeydown="if(event.key==='Enter')checkHard()">
+                <div class="hard-row">
+                    <button class="hard-check" onclick="checkHard()">✅ Check</button>
+                    <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 Hint</button>
+                </div>
+                <div class="hint-reveal" id="hintReveal">${w.word}</div>
+            </div>`;
+        setTimeout(()=>{const i=document.getElementById('hardIn');if(i)i.focus();},200);
+    }
+
+    document.getElementById('questionModal').style.display='flex';
+}
+
+function showHint() {
+    const btn=document.getElementById('hintBtn');
+    const rev=document.getElementById('hintReveal');
+    if(btn) btn.style.display='none';
+    if(rev) {
+        rev.style.display='block';
+        setTimeout(()=>{
+            rev.style.transition='opacity .5s';
+            rev.style.opacity='0';
+            setTimeout(()=>{rev.style.display='none';rev.style.opacity='1';},500);
+        },2000);
+    }
+}
+
+function checkEasy(word, btn) {
+    document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+    const ok = word===currentWord.word;
+    btn.classList.add(ok?'correct':'wrong');
+    if(!ok) {
+        // Show correct answer, then re-enable buttons to try again
+        document.querySelectorAll('.opt-btn').forEach(b=>{
+            if(b.textContent.trim()===currentWord.word) b.classList.add('correct');
+        });
+        showFlash('rgba(239,68,68,.25)');
+        setTimeout(()=>{
+            // Re-enable all buttons for another try
+            document.querySelectorAll('.opt-btn').forEach(b=>{
+                b.disabled=false;
+                b.classList.remove('correct','wrong');
+            });
+        },1000);
+    } else {
+        afterAnswer(true);
+    }
+}
+
+function checkHard() {
+    const inp=document.getElementById('hardIn');
+    if(!inp) return;
+    const val=inp.value.trim().toLowerCase();
+    const ok=val===currentWord.word.toLowerCase();
+    if(!ok) {
+        // Shake and clear — let them try again
+        inp.classList.add('wrong');
+        showFlash('rgba(239,68,68,.25)');
+        if('vibrate' in navigator) navigator.vibrate([50,30,50]);
+        setTimeout(()=>{
+            inp.classList.remove('wrong');
+            inp.value='';
+            inp.focus();
+        },700);
+    } else {
+        inp.disabled=true;
+        document.querySelector('.hard-check').disabled=true;
+        inp.classList.add('correct');
+        afterAnswer(true);
+    }
+}
+
+function afterAnswer(correct) {
+    // Only called when correct=true now
+    questionsCorrect++;
+    score += 10;
+    updateHUD();
+    showFlash('rgba(74,222,128,.25)');
+    showScorePop('+10 ⭐');
+    if('vibrate' in navigator) navigator.vibrate([20,10,20]);
+    setTimeout(()=>{
+        document.getElementById('questionModal').style.display='none';
+        waitingQ=false;
+        if(score>=WIN_SCORE) { endGame(true); return; }
+    },700);
+}
+
+// ══════════ HUD ══════════
+function updateHUD() {
+    document.getElementById('scoreVal').textContent  = score;
+    document.getElementById('progressFill').style.width = Math.min(100,score/WIN_SCORE*100)+'%';
+}
+
+// ══════════ UTILS ══════════
+function showFlash(color) {
+    const f=document.createElement('div');
+    f.className='flash-overlay'; f.style.background=color;
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),350);
+}
+function showScorePop(text) {
+    const p=document.createElement('div');
+    p.className='score-pop'; p.textContent=text;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),1000);
+}
+
+// ══════════ END ══════════
+function endGame(win) {
+    gameRunning=false; clearInterval(gameLoop); document.onkeydown=null;
+    document.getElementById('questionModal').style.display='none';
+    const pct = questionsAnswered>0 ? Math.round(questionsCorrect/questionsAnswered*100):0;
+
+    if(win) {
+        document.getElementById('endEmoji').textContent='🏆';
+        document.getElementById('endTitle').textContent='YOU WIN!';
+        document.getElementById('endSub').innerHTML=
+            `Amazing! You reached <strong>${score}</strong> points!<br>
+             Correct answers: <strong>${questionsCorrect}/${questionsAnswered}</strong> (${pct}%) 🎉`;
+        showConfetti();
+    } else {
+        document.getElementById('endEmoji').textContent='💀';
+        document.getElementById('endTitle').textContent='Game Over!';
+        document.getElementById('endSub').innerHTML=
+            `Score: <strong>${score}</strong> / 100 points<br>
+             Correct: <strong>${questionsCorrect}/${questionsAnswered}</strong><br>Try again! 💪`;
+    }
+    document.getElementById('endModal').style.display='flex';
+}
+
+function showConfetti() {
+    const colors=['#10b981','#22c55e','#fbbf24','#f59e0b','#34d399','#a7f3d0','#fde68a'];
+    for(let i=0;i<100;i++) {
+        setTimeout(()=>{
+            const c=document.createElement('div');
+            c.className='confetti-piece';
+            c.style.cssText=`
+                left:${Math.random()*100}%;top:-15px;
+                background:${colors[Math.floor(Math.random()*colors.length)]};
+                border-radius:${Math.random()>.5?'50%':'2px'};
+                width:${5+Math.random()*9}px;height:${5+Math.random()*9}px;
+                animation-duration:${2.5+Math.random()*2}s;
+                animation-delay:${Math.random()*.8}s;`;
+            document.body.appendChild(c);
+            setTimeout(()=>c.remove(),5000);
+        },i*20);
+    }
+}
+
+function confirmQuit() { if(confirm('Quit the game?')) goMenu(); }
+function goMenu() {
+    gameRunning=false; clearInterval(gameLoop); document.onkeydown=null;
+    document.getElementById('gameScreen').style.display='none';
+    document.getElementById('endModal').style.display='none';
+    document.getElementById('questionModal').style.display='none';
+    document.getElementById('menuScreen').style.display='flex';
+}
+</script>
+</body>
+</html>

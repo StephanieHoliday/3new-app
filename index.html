@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#10b981">
+    <meta name="description" content="3new Easy Exploring - Interactive English Learning Game">
+    <title>3new Easy Exploring</title>
+    
+    <!-- Google Fonts -->
+    <link rel="icon" href="logo.png">
+    
+        <style>
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont.otf') format('opentype'); font-weight:400; font-style:normal; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Bold.otf') format('opentype'); font-weight:700 900; font-style:normal; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Italic.otf') format('opentype'); font-weight:400; font-style:italic; }
+        @font-face { font-family:'EasyFont'; src:url('EasyFont/EasyFont_Bold_Italic.otf') format('opentype'); font-weight:700 900; font-style:italic; }
+        @font-face { font-family:'EasySansRound'; src:url('EasyFont/EasySansRound.otf') format('opentype'); font-weight:400 900; font-style:normal; }
+    </style>
+    <style>
+
+        /* ── SHARED BASE ── */
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        :root {
+            --green:  #10b981; --green-dark: #059669;
+            --cyan:   #06b6d4; --cyan-dark:  #0891b2;
+            --teal:   #14b8a6;
+            --orange: #f97316;
+            --purple: #8b5cf6;
+            --card-bg: rgba(255,255,255,0.98);
+            --shadow: 0 10px 40px rgba(0,0,0,0.15);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+        }
+        body {
+            font-family: 'EasySansRound', sans-serif;
+            background: linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #14b8a6 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content:''; position:fixed; inset:0;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(16,185,129,.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(6,182,212,.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(20,184,166,.2) 0%, transparent 50%);
+            pointer-events:none; z-index:0;
+        }
+        /* Back button */
+        .back-btn {
+            background: rgba(255,255,255,0.9); border: 2px solid rgba(6,182,212,0.3);
+            padding: 12px 24px; border-radius: 25px; font-size: 16px; font-weight: 700;
+            cursor: pointer; margin-bottom: 20px; display: inline-block;
+            box-shadow: var(--shadow); transition: var(--transition);
+            font-family: 'EasySansRound', sans-serif; color: var(--text-dark);
+            text-decoration: none;
+        }
+        .back-btn:hover { transform: translateY(-2px); }
+        /* Titles */
+        h2 {
+            font-family: 'EasyFont', sans-serif; font-size: 36px; font-weight: 800;
+            color: white; text-align: center; margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        /* Cards — match index level cards */
+        .card-green  { border-color: #10b981 !important; background: linear-gradient(135deg, #d1fae5, #a7f3d0) !important; }
+        .card-cyan   { border-color: #06b6d4 !important; background: linear-gradient(135deg, #cffafe, #a5f3fc) !important; }
+        .card-orange { border-color: #f97316 !important; background: linear-gradient(135deg, #fed7aa, #fdba74) !important; }
+        .card-purple { border-color: #8b5cf6 !important; background: linear-gradient(135deg, #e9d5ff, #d8b4fe) !important; }
+        .card-pink   { border-color: #ec4899 !important; background: linear-gradient(135deg, #fce7f3, #fbcfe8) !important; }
+        .card-teal   { border-color: #14b8a6 !important; background: linear-gradient(135deg, #ccfbf1, #99f6e4) !important; }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            --shadow-hover: 0 15px 60px rgba(0, 0, 0, 0.25);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        body {
+            font-family:'EasySansRound', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #14b8a6 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(6, 182, 212, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(20, 184, 166, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease-out;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 3px solid white;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .title {
+            font-family:'EasyFont', cursive;
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+            text-shadow: 3px 3px 0px rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px;
+        }
+        
+        .main-screen {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+        
+        .cover-image {
+            flex: 0 0 45%;
+            width: 100%;
+            height: auto;
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .levels-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .level-card {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 25px 35px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            animation: slideUp 0.6s ease-out both;
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.3));
+            opacity: 0;
+            transition: var(--transition);
+        }
+        
+        .level-card:nth-child(1) { 
+            border-color: #10b981; 
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            animation-delay: 0.1s;
+        }
+        .level-card:nth-child(2) { 
+            border-color: #06b6d4; 
+            background: linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%);
+            animation-delay: 0.2s;
+        }
+        .level-card:nth-child(3) { 
+            border-color: #f97316; 
+            background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%);
+            animation-delay: 0.3s;
+        }
+        .level-card:nth-child(4) { 
+            border-color: #8b5cf6; 
+            background: linear-gradient(135deg, #e9d5ff 0%, #d8b4fe 100%);
+            animation-delay: 0.4s;
+        }
+        
+        .level-card.active:hover::before, 
+        .level-card.active:focus::before {
+            opacity: 1;
+        }
+        
+        .level-card.active:hover, 
+        .level-card.active:focus {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25), 0 0 40px rgba(6, 182, 212, 0.3);
+        }
+        
+        .level-card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+        }
+        
+        .level-icon-container {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            position: relative;
+        }
+        
+        /* Animated Icons */
+        .icon-gear {
+            animation: rotate 4s linear infinite;
+        }
+        
+        .icon-clock {
+            position: relative;
+            width: 48px;
+            height: 48px;
+        }
+        
+        .icon-clock::before {
+            content: '🕐';
+            font-size: 48px;
+            animation: tickClock 12s steps(12) infinite;
+        }
+        
+        .icon-bulb {
+            animation: flicker 2s ease-in-out infinite;
+        }
+        
+        .icon-lightning {
+            animation: flash 1.5s ease-in-out infinite;
+        }
+        
+        .level-info {
+            flex: 1;
+        }
+        
+        .level-title {
+            font-family:'EasyFont', cursive;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        
+        .level-subtitle {
+            font-size: 16px;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+        
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes tickClock {
+            from { content: '🕐'; }
+            8.33% { content: '🕑'; }
+            16.66% { content: '🕒'; }
+            25% { content: '🕓'; }
+            33.33% { content: '🕔'; }
+            41.66% { content: '🕕'; }
+            50% { content: '🕖'; }
+            58.33% { content: '🕗'; }
+            66.66% { content: '🕘'; }
+            75% { content: '🕙'; }
+            83.33% { content: '🕚'; }
+            91.66% { content: '🕛'; }
+            to { content: '🕐'; }
+        }
+        
+        @keyframes flicker {
+            0%, 100% { 
+                opacity: 1;
+                filter: brightness(1);
+            }
+            50% { 
+                opacity: 0.7;
+                filter: brightness(1.3);
+            }
+        }
+        
+        @keyframes flash {
+            0%, 100% { 
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 0.6;
+                transform: scale(1.1);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .title { font-size: 22px; }
+            .main-screen {
+                flex-direction: column;
+                gap: 30px;
+            }
+            .cover-image {
+                flex: none;
+                max-width: 100%;
+            }
+            .levels-container { width: 100%; }
+            .level-card {
+                padding: 20px 25px;
+                gap: 20px;
+            }
+            .level-icon-container {
+                width: 60px;
+                height: 60px;
+                font-size: 40px;
+            }
+            .level-title { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <img src="logo.png" alt="3new Logo" class="logo">
+                <h1 class="title">3new Easy Exploring</h1>
+            </div>
+        </div>
+        
+        <div class="main-screen">
+            <img src="cover.jpg" alt="3new Easy Exploring Cover" class="cover-image">
+            
+            <div class="levels-container">
+                <div class="level-card active" onclick="window.location.href='level1.html'">
+                    <div class="level-icon-container">
+                        <span class="icon-gear">⚙️</span>
+                    </div>
+                    <div class="level-info">
+                        <div class="level-title">1 Level</div>
+                        <div class="level-subtitle">Let's Begin! 🌱</div>
+                    </div>
+                </div>
+                
+                <div class="level-card active" onclick="window.location.href='level2.html'">
+                    <div class="level-icon-container">
+                        <span class="icon-clock"></span>
+                    </div>
+                    <div class="level-info">
+                        <div class="level-title">2 Level</div>
+                        <div class="level-subtitle">Keep Going! 💪</div>
+                    </div>
+                </div>
+                
+                <div class="level-card active" onclick="window.location.href='level3.html'">
+                    <div class="level-icon-container">
+                        <span class="icon-bulb">💡</span>
+                    </div>
+                    <div class="level-info">
+                        <div class="level-title">3 Level</div>
+                        <div class="level-subtitle">Challenge Accepted! 🔥</div>
+                    </div>
+                </div>
+                
+                <div class="level-card active" onclick="window.location.href='level4.html'">
+                    <div class="level-icon-container">
+                        <span class="icon-lightning">⚡</span>
+                    </div>
+                    <div class="level-info">
+                        <div class="level-title">4 Level</div>
+                        <div class="level-subtitle">Master Explorer! 🏆</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    </script>
+</body>
+</html>
